@@ -2,14 +2,17 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { supabase } from '../lib/supabase';
 import type { Participant, ParticipantDetails } from '../lib/types';
 import { card, inputCls, primaryBtn } from './ui';
+import Avatar from './Avatar';
 
 interface Props {
   me: Participant;
   onNameChange: () => void;
+  title?: string;
+  note?: string;
 }
 
 /** Карточка текущего участника: имя, пожелания, адрес, телефон */
-export default function MyCard({ me, onNameChange }: Props) {
+export default function MyCard({ me, onNameChange, title = 'Моя карточка', note }: Props) {
   const [name, setName] = useState(me.name);
   const [wishes, setWishes] = useState('');
   const [address, setAddress] = useState('');
@@ -64,10 +67,15 @@ export default function MyCard({ me, onNameChange }: Props) {
 
   return (
     <section className={card}>
-      <h2 className="mb-1 text-lg font-semibold text-slate-800">Моя карточка</h2>
-      <p className="mb-4 text-sm text-slate-500">
-        Пожелания, адрес и телефон увидит только ваш Тайный Санта после жеребьёвки.
-      </p>
+      <div className="mb-4 flex items-center gap-4">
+        <Avatar id={me.id} />
+        <div>
+          <h2 className="text-lg font-semibold text-slate-800">{title}</h2>
+          <p className="text-sm text-slate-500">
+            {note ?? 'Пожелания, адрес и телефон увидит только ваш Тайный Санта после жеребьёвки.'}
+          </p>
+        </div>
+      </div>
       <form onSubmit={save} className="space-y-4">
         <label className="block">
           <span className="mb-1 block text-sm font-medium text-slate-700">Имя</span>

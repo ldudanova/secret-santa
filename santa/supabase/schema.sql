@@ -133,14 +133,16 @@ create policy participants_delete on public.participants for delete to authentic
 revoke update on public.participants from authenticated;
 grant  update (name, avatar_url) on public.participants to authenticated;
 
--- participant_details: читают владелец, организатор и Санта; пишет только владелец
+-- participant_details: читают владелец, организатор и Санта; пишут владелец и организатор
 create policy details_select on public.participant_details for select to authenticated
   using (public.can_read_details(participant_id));
 create policy details_write on public.participant_details for all to authenticated
   using (exists (select 1 from participants p
-                 where p.id = participant_id and p.user_id = auth.uid()))
+                 where p.id = participant_id
+                   and (p.user_id = auth.uid() or public.is_box_admin(p.box_id))))
   with check (exists (select 1 from participants p
-                      where p.id = participant_id and p.user_id = auth.uid()));
+                      where p.id = participant_id
+                        and (p.user_id = auth.uid() or public.is_box_admin(p.box_id))));
 
 -- exclusions: только админ
 create policy exclusions_admin on public.exclusions for all to authenticated

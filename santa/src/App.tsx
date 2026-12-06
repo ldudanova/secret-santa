@@ -7,9 +7,13 @@ import RequireAuth from './auth/RequireAuth';
 import LoginPage from './auth/LoginPage';
 import BoxesPage from './pages/BoxesPage';
 import CreateBoxPage from './pages/CreateBoxPage';
-import BoxPage from './pages/BoxPage';
 import JoinPage from './pages/JoinPage';
-import ParticipantPage from './pages/ParticipantPage';
+import BoxLayout from './pages/box/BoxLayout';
+import BoxHome from './pages/box/BoxHome';
+import MyExchangePage from './pages/box/MyExchangePage';
+import ManagePage from './pages/box/ManagePage';
+import DrawPage from './pages/box/DrawPage';
+import ParticipantPage from './pages/box/ParticipantPage';
 
 function Layout() {
   const { user } = useAuth();
@@ -54,8 +58,13 @@ export default function App() {
         <Route path="/login" element={<LoginPage />} />
         <Route path="/" element={<RequireAuth><BoxesPage /></RequireAuth>} />
         <Route path="/boxes/new" element={<RequireAuth><CreateBoxPage /></RequireAuth>} />
-        <Route path="/boxes/:id" element={<RequireAuth><BoxPage /></RequireAuth>} />
-        <Route path="/boxes/:id/p/:pid" element={<RequireAuth><ParticipantPage /></RequireAuth>} />
+        <Route path="/boxes/:id" element={<RequireAuth><BoxLayout /></RequireAuth>}>
+          <Route index element={<BoxHome />} />
+          <Route path="my" element={<MyExchangePage />} />
+          <Route path="manage" element={<ManagePage />} />
+          <Route path="draw" element={<DrawPage />} />
+          <Route path="p/:pid" element={<ParticipantPage />} />
+        </Route>
         <Route path="/join/:code" element={<RequireAuth><JoinPage /></RequireAuth>} />
         <Route path="*" element={<p className="text-slate-500">Страница не найдена. <Link to="/" className="text-sky-700 underline">На главную</Link></p>} />
       </Route>
