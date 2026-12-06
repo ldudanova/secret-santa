@@ -1,1 +1,13 @@
-@import "tailwindcss"
+@import "tailwindcss";
+
+/* Tailwind v4 по умолчанию даёт кнопкам обычный курсор — возвращаем «руку» всему кликабельному */
+@layer base {
+  button:not(:disabled),
+  [role='button']:not([aria-disabled='true']),
+  [role='switch']:not(:disabled),
+  label:has(input:not(:disabled)),
+  select:not(:disabled),
+  summary {
+    cursor: pointer;
+  }
+}

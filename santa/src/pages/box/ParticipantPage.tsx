@@ -1,4 +1,5 @@
-import { Link, Navigate, useParams } from 'react-router-dom';
+import { Navigate, useParams } from 'react-router-dom';
+import BackLink from '../../components/BackLink';
 import { useAuth } from '../../auth/AuthProvider';
 import MyCard from '../../components/MyCard';
 import { card } from '../../components/ui';
@@ -17,7 +18,7 @@ export default function ParticipantPage({ self = false }: { self?: boolean }) {
 
   if (self && !me) return <Navigate to={`/boxes/${box.id}`} replace />;
 
-  const back = <Link to={`/boxes/${box.id}`} className="text-sm text-sky-700 hover:underline">← К участникам</Link>;
+  const back = <BackLink fallback={`/boxes/${box.id}`} />;
 
   if (!participant) return <div className="space-y-4">{back}<p className="text-slate-500">Участник не найден.</p></div>;
 

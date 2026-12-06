@@ -147,7 +147,13 @@ export default function ExclusionsEditor({ boxId, participants, exclusions, edit
                 <ChevronIcon open={isOpen} className="text-lg text-indigo-950" />
               </button>
 
-              {isOpen && (
+              {/* Плавное раскрытие: высота анимируется через grid-template-rows 0fr -> 1fr */}
+              <div
+                className={`grid transition-[grid-template-rows,opacity] duration-300 ease-in-out ${isOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'}`}
+                aria-hidden={!isOpen}
+                inert={!isOpen}
+              >
+                <div className="overflow-hidden">
                 <div className="mb-3 rounded-xl bg-sky-50 p-4">
                   <div className="mb-3 flex items-center justify-between gap-2">
                     <p className="text-sm font-medium text-slate-600">{p.name} не будет дарить:</p>
@@ -227,7 +233,9 @@ export default function ExclusionsEditor({ boxId, participants, exclusions, edit
                     </ul>
                   )}
                 </div>
-              )}
+                </div>
+              </div>
+
             </li>
           );
         })}
