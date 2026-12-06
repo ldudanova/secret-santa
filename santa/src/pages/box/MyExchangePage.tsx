@@ -94,7 +94,7 @@ export default function MyExchangePage() {
   const phone = details?.phone?.trim();
 
   return (
-    <section className={`${card} mx-auto max-w-xl`}>
+    <section className={`${card} mx-auto`}>
       <div className="flex items-start gap-5">
         <div className="min-w-0 flex-1">
           <h2 className="text-3xl font-bold text-indigo-950">{giftee.name}</h2>
