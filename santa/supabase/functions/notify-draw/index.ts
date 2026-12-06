@@ -1,5 +1,6 @@
 // Edge Function «notify-draw»: после жеребьёвки пишет в Telegram участникам,
-// которые входили на сайт через Telegram: «Жеребьёвка проведена» + кнопка на вкладку «Мой подопечный».
+// которые подключили уведомления (нажали Start в боте по ссылке с сайта, см. telegram-webhook):
+// «Жеребьёвка проведена» + кнопка на вкладку «Мой подопечный».
 //
 // Вызывает сайт (организатор коробки) сразу после жеребьёвки: POST { box_id }.
 // Секреты (Supabase → Edge Functions → Secrets):
@@ -37,21 +38,6 @@ function secretKey(): string | undefined {
 }
 
 const escapeHtml = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-
-type Identity = { provider: string; identity_data?: Record<string, unknown> | null };
-
-/** Числовой Telegram ID из данных входа (claim `id` из scope profile; `sub` у Telegram — другой номер) */
-function telegramId(identities: Identity[] | undefined): number | null {
-  const tg = identities?.find((i) => i.provider.includes('telegram'));
-  if (!tg?.identity_data) return null;
-  const d = tg.identity_data;
-  const custom = (d.custom_claims ?? {}) as Record<string, unknown>;
-  for (const v of [d.id, custom.id, d.telegram_id, custom.telegram_id]) {
-    const n = typeof v === 'number' ? v : typeof v === 'string' && /^\d+$/.test(v) ? Number(v) : NaN;
-    if (Number.isSafeInteger(n) && n > 0) return n;
-  }
-  return null;
-}
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
@@ -99,6 +85,14 @@ Deno.serve(async (req) => {
     .is('tg_notified_at', null);
   if (rowsError) return json({ error: rowsError.message }, 500);
 
+  // Номера чатов тех, кто подключил уведомления
+  const userIds = (rows ?? [])
+    .map((row) => (row.santa as unknown as { user_id: string | null } | null)?.user_id)
+    .filter((id): id is string => !!id);
+  const { data: links, error: linksError } = await admin.from('telegram_links').select('user_id, chat_id').in('user_id', userIds);
+  if (linksError) return json({ error: linksError.message }, 500);
+  const chatByUser = new Map((links ?? []).map((l) => [l.user_id as string, Number(l.chat_id)]));
+
   const link = `${siteUrl}#/boxes/${boxId}/my`;
   const result = { sent: 0, no_telegram: 0, failed: [] as { name: string; reason: string }[] };
 
@@ -106,8 +100,7 @@ Deno.serve(async (req) => {
     const santa = row.santa as unknown as { user_id: string | null; name: string } | null;
     if (!santa?.user_id) continue;
 
-    const { data: u } = await admin.auth.admin.getUserById(santa.user_id);
-    const chatId = telegramId(u?.user?.identities as Identity[] | undefined);
+    const chatId = chatByUser.get(santa.user_id);
     if (!chatId) {
       result.no_telegram++;
       continue;

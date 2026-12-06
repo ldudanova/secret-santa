@@ -158,10 +158,10 @@ function NotifyStatus({ state }: { state: { busy: boolean; result?: NotifyResult
   return (
     <div className="mb-4 space-y-1 rounded-lg bg-sky-50 p-3 text-sm text-slate-600">
       <p>✈️ Уведомления в Telegram отправлены: {r.sent}.{r.sent === 0 && r.failed.length === 0 && ' Новых получателей нет.'}</p>
-      {r.no_telegram > 0 && <p className="text-slate-500">Без Telegram (вошли через Google или почту): {r.no_telegram}.</p>}
+      {r.no_telegram > 0 && <p className="text-slate-500">Не подключили уведомления в Telegram: {r.no_telegram}.</p>}
       {r.failed.length > 0 && (
         <p className="text-amber-700">
-          Не доставлено: {r.failed.map((f) => `${f.name} (${f.reason})`).join(', ')}. Попросите их открыть бота и нажать «Start», затем отправьте ещё раз.
+          Не доставлено: {r.failed.map((f) => `${f.name} (${f.reason})`).join(', ')}. Возможно, они остановили бота — попросите подключить уведомления заново.
         </p>
       )}
     </div>
