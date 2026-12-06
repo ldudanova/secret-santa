@@ -1,8 +1,8 @@
 import { useEffect } from 'react';
-import { Link, Outlet, Route, Routes, useMatch, useNavigate } from 'react-router-dom';
+import { Link, Outlet, Route, Routes, useLocation, useMatch, useNavigate } from 'react-router-dom';
 import { supabase } from './lib/supabase';
 import { displayName, useAuth } from './auth/AuthProvider';
-import { takeReturnTo } from './auth/returnTo';
+import { clearReturnTo, takeReturnTo } from './auth/returnTo';
 import RequireAuth from './auth/RequireAuth';
 import LoginPage from './auth/LoginPage';
 import BoxesPage from './pages/BoxesPage';
@@ -23,11 +23,21 @@ function Layout() {
   const boxId = boxMatch?.params.id !== 'new' ? boxMatch?.params.id : undefined;
 
   // Вернуть пользователя туда, куда он шёл до входа (например, по ссылке-приглашению)
+  const { pathname } = useLocation();
   useEffect(() => {
     if (!user) return;
     const path = takeReturnTo();
     if (path) navigate(path, { replace: true });
-  }, [user, navigate]);
+    else if (pathname === '/login') navigate('/', { replace: true });
+  }, [user, pathname, navigate]);
+
+  async function signOut() {
+    // Сначала уходим на главную, иначе страница коробки запомнится как «куда вернуть после входа»
+    // и следующий вошедший (другой аккаунт) попадёт в чужую коробку
+    navigate('/', { replace: true });
+    await supabase.auth.signOut();
+    clearReturnTo();
+  }
 
   return (
     <div className="min-h-screen bg-sky-50">
@@ -44,7 +54,7 @@ function Layout() {
                 <span className="hidden text-slate-600 sm:inline">{displayName(user)}</span>
               )}
               <button
-                onClick={() => supabase.auth.signOut()}
+                onClick={signOut}
                 className="rounded-lg border border-slate-300 px-3 py-1 text-slate-700 hover:bg-slate-50"
               >
                 Выйти

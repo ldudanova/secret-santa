@@ -59,7 +59,13 @@ export default function BoxLayout() {
 
   if (error) return <p className="text-red-600">Ошибка загрузки: {error}</p>;
   if (box === undefined) return <p className="text-slate-500">Загрузка…</p>;
-  if (box === null) return <p className="text-slate-500">Коробка не найдена или у вас нет к ней доступа.</p>;
+  if (box === null)
+    return (
+      <p className="text-slate-500">
+        Коробка не найдена или у вас нет к ней доступа. Если вас пригласили — откройте ссылку-приглашение ещё раз.{' '}
+        <Link to="/" className="text-sky-700 underline">Мои коробки</Link>
+      </p>
+    );
 
   const isAdmin = box.admin_id === user?.id;
   const me = participants.find((p) => p.user_id === user?.id);

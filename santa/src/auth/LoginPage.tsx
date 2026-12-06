@@ -1,10 +1,8 @@
 import { useState, type FormEvent } from 'react';
 import type { Provider } from '@supabase/supabase-js';
-import { Navigate } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
 import { useAuth } from './AuthProvider';
-
-const redirectTo = window.location.origin + import.meta.env.BASE_URL;
+import { loginRedirectUrl } from './returnTo';
 
 export default function LoginPage() {
   const { user } = useAuth();
@@ -14,14 +12,15 @@ export default function LoginPage() {
   const [error, setError] = useState(() => new URLSearchParams(window.location.search).get('error_description') ?? '');
   const [busy, setBusy] = useState(false);
 
-  if (user) return <Navigate to="/" replace />;
+  // Уже вошли — App сам отправит туда, куда шёл пользователь (или на главную)
+  if (user) return null;
 
   async function signInWith(provider: 'google' | 'custom:telegram') {
     setError('');
     const { error } = await supabase.auth.signInWithOAuth({
       // custom:telegram — свой OIDC-провайдер в Supabase (Authentication → Sign In / Providers)
       provider: provider as Provider,
-      options: { redirectTo },
+      options: { redirectTo: loginRedirectUrl() },
     });
     if (error) setError(error.message);
   }
@@ -33,7 +32,7 @@ export default function LoginPage() {
     setMsg('');
     const { error } = await supabase.auth.signInWithOtp({
       email: email.trim(),
-      options: { emailRedirectTo: redirectTo },
+      options: { emailRedirectTo: loginRedirectUrl() },
     });
     setBusy(false);
     if (error) setError(error.message);
