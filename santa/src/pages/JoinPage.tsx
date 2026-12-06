@@ -49,7 +49,8 @@ export default function JoinPage() {
     );
     setBusy(false);
     if (error) setError(error.message);
-    else navigate(`/boxes/${info.id}`, { replace: true });
+    // Первый вход в коробку — сразу на свою карточку, чтобы заполнить пожелания
+    else navigate(`/boxes/${info.id}/me`, { replace: true });
   }
 
   if (info === undefined) return <p className="text-slate-500">Загрузка…</p>;
