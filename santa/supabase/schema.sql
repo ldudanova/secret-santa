@@ -59,6 +59,7 @@ create table public.assignments (
   box_id    uuid not null references public.boxes(id) on delete cascade,
   santa_id  uuid not null references public.participants(id) on delete cascade,
   giftee_id uuid not null references public.participants(id) on delete cascade,
+  seen_at   timestamptz,                          -- когда Санта впервые открыл подопечного
   unique (box_id, santa_id),
   unique (box_id, giftee_id),
   check (santa_id <> giftee_id)
@@ -324,6 +325,26 @@ begin
   delete from assignments where box_id = p_box;
   update boxes set status = 'draft' where id = p_box;
 end $$;
+
+-- Санта открыл своего подопечного: запоминаем время (только первый раз)
+create or replace function public.mark_giftee_seen(p_box uuid) returns void
+language sql security definer set search_path = public as $$
+  update assignments a
+  set seen_at = now()
+  from participants s
+  where a.box_id = p_box and a.seen_at is null
+    and s.id = a.santa_id and s.user_id = auth.uid();
+$$;
+
+-- Кто из участников коробки уже посмотрел своего подопечного.
+-- Видно всем участникам коробки; сами пары НЕ раскрываются.
+create or replace function public.box_seen_status(p_box uuid)
+returns table (participant_id uuid, seen boolean)
+language sql stable security definer set search_path = public as $$
+  select a.santa_id, a.seen_at is not null
+  from assignments a
+  where a.box_id = p_box and public.is_box_member(p_box);
+$$;
 
 -- ---------- 5. ПРАВА НА ВЫЗОВ ФУНКЦИЙ ----------
 -- Только для вошедших пользователей

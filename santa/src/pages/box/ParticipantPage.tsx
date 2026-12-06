@@ -1,4 +1,4 @@
-import { Link, useParams } from 'react-router-dom';
+import { Link, Navigate, useParams } from 'react-router-dom';
 import { useAuth } from '../../auth/AuthProvider';
 import MyCard from '../../components/MyCard';
 import { card } from '../../components/ui';
@@ -8,11 +8,14 @@ import { useBox } from './BoxLayout';
  * Карточка участника. Участник редактирует свою карточку,
  * организатор — карточку любого участника коробки.
  */
-export default function ParticipantPage() {
+export default function ParticipantPage({ self = false }: { self?: boolean }) {
   const { pid } = useParams();
   const { user } = useAuth();
-  const { box, participants, isAdmin, reload } = useBox();
-  const participant = participants.find((p) => p.id === pid);
+  const { box, participants, me, isAdmin, reload } = useBox();
+  // self: вкладка «Моя карточка» (/boxes/:id/me)
+  const participant = self ? me : participants.find((p) => p.id === pid);
+
+  if (self && !me) return <Navigate to={`/boxes/${box.id}`} replace />;
 
   const back = <Link to={`/boxes/${box.id}`} className="text-sm text-sky-700 hover:underline">← К участникам</Link>;
 
@@ -30,7 +33,7 @@ export default function ParticipantPage() {
 
   return (
     <div className="space-y-4">
-      {back}
+      {!self && back}
       <MyCard
         key={participant.id}
         me={participant}

@@ -11,12 +11,12 @@ const DECOR = ['❄️', '🎄', '🎁', '✨', '⛄'];
 
 /** Вкладка «Участники»: сетка карточек */
 export default function BoxHome() {
-  const { box, participants, me, isAdmin, reload } = useBox();
+  const { box, participants, me, isAdmin, seen, reload } = useBox();
   const { user } = useAuth();
 
   function subtitle(p: Participant) {
     if (!p.user_id) return 'ещё не зарегистрировался';
-    if (box.status === 'drawn') return 'знает, кому дарить';
+    if (box.status === 'drawn') return seen.has(p.id) ? 'знает, кому дарить' : 'ещё не посмотрел подопечного';
     return 'ждёт жеребьёвки';
   }
 
@@ -24,7 +24,7 @@ export default function BoxHome() {
     <div className="space-y-6">
       {me && (
         <Link
-          to="my"
+          to={box.status === 'drawn' ? 'my' : 'me'}
           className="flex items-center justify-between gap-3 rounded-2xl bg-sky-600 px-6 py-4 text-white shadow-sm hover:bg-sky-700"
         >
           <span>

@@ -10,7 +10,7 @@ import { useBox } from './BoxLayout';
 
 /** Вкладка «Управление» (только организатор): приглашение, добавление участников, таблица */
 export default function ManagePage() {
-  const { box, participants, isAdmin, reload } = useBox();
+  const { box, participants, isAdmin, seen, reload } = useBox();
   const { user } = useAuth();
   const [filled, setFilled] = useState<Set<string>>(new Set());
   const [giftees, setGiftees] = useState<Map<string, string>>(new Map());
@@ -91,7 +91,7 @@ export default function ManagePage() {
         {error && <p className="mb-3 text-sm text-red-600">{error}</p>}
 
         <div className="-mx-6 overflow-x-auto">
-          <table className="w-full min-w-[640px] text-sm">
+          <table className="w-full min-w-[720px] text-sm">
             <thead className="border-y border-slate-100 bg-slate-50">
               <tr>
                 <th className={`${th} pl-6`}>#</th>
@@ -99,6 +99,7 @@ export default function ManagePage() {
                 <th className={th}>Регистрация</th>
                 <th className={th}>Карточка</th>
                 <th className={th}>Подопечный</th>
+                <th className={th}>Просмотрен</th>
                 <th className={`${th} pr-6 text-right`}>Действия</th>
               </tr>
             </thead>
@@ -136,6 +137,9 @@ export default function ManagePage() {
                           )}
                         </button>
                       )}
+                    </td>
+                    <td className={td}>
+                      {!giftee ? <span className="text-slate-400">—</span> : seen.has(p.id) ? <span className="text-emerald-700">✓ да</span> : <span className="text-slate-400">нет</span>}
                     </td>
                     <td className={`${td} pr-6 text-right whitespace-nowrap`}>
                       <Link to={`../p/${p.id}`} relative="path" className="rounded px-2 py-1 text-sky-700 hover:bg-sky-50">Карточка</Link>

@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { Link, Outlet, Route, Routes, useNavigate } from 'react-router-dom';
+import { Link, Outlet, Route, Routes, useMatch, useNavigate } from 'react-router-dom';
 import { supabase } from './lib/supabase';
 import { displayName, useAuth } from './auth/AuthProvider';
 import { takeReturnTo } from './auth/returnTo';
@@ -18,6 +18,9 @@ import ParticipantPage from './pages/box/ParticipantPage';
 function Layout() {
   const { user } = useAuth();
   const navigate = useNavigate();
+  // Внутри коробки имя в шапке ведёт на мою карточку в этой коробке
+  const boxMatch = useMatch('/boxes/:id/*');
+  const boxId = boxMatch?.params.id !== 'new' ? boxMatch?.params.id : undefined;
 
   // Вернуть пользователя туда, куда он шёл до входа (например, по ссылке-приглашению)
   useEffect(() => {
@@ -33,7 +36,13 @@ function Layout() {
           <Link to="/" className="text-lg font-bold text-sky-800">🎅 Тайный Санта</Link>
           {user && (
             <div className="flex items-center gap-3 text-sm">
-              <span className="hidden text-slate-600 sm:inline">{displayName(user)}</span>
+              {boxId ? (
+                <Link to={`/boxes/${boxId}/me`} className="hidden text-slate-600 hover:text-sky-700 hover:underline sm:inline" title="Моя карточка">
+                  {displayName(user)}
+                </Link>
+              ) : (
+                <span className="hidden text-slate-600 sm:inline">{displayName(user)}</span>
+              )}
               <button
                 onClick={() => supabase.auth.signOut()}
                 className="rounded-lg border border-slate-300 px-3 py-1 text-slate-700 hover:bg-slate-50"
@@ -60,6 +69,7 @@ export default function App() {
         <Route path="/boxes/new" element={<RequireAuth><CreateBoxPage /></RequireAuth>} />
         <Route path="/boxes/:id" element={<RequireAuth><BoxLayout /></RequireAuth>}>
           <Route index element={<BoxHome />} />
+          <Route path="me" element={<ParticipantPage self />} />
           <Route path="my" element={<MyExchangePage />} />
           <Route path="manage" element={<ManagePage />} />
           <Route path="draw" element={<DrawPage />} />
