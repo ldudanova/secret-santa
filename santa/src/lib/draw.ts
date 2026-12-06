@@ -125,3 +125,28 @@ export async function runDraw(boxId: string, { dropUnclaimed = false } = {}): Pr
     });
     if (error) throw error;
 }
+export interface NotifyResult {
+    sent: number;
+    no_telegram: number;
+    failed: { name: string; reason: string }[];
+}
+
+/**
+ * Просит серверную функцию notify-draw написать в Telegram тем, кто входил через Telegram.
+ * Повторный вызов безопасен: уже уведомлённым второй раз не пишет.
+ */
+export async function notifyDraw(boxId: string): Promise<NotifyResult> {
+    const { data, error } = await supabase.functions.invoke('notify-draw', { body: { box_id: boxId } });
+    if (error) {
+        // Текст ошибки из функции лежит в теле ответа
+        let msg = error.message;
+        try {
+            const body = await (error as { context?: Response }).context?.json();
+            if (body?.error) msg = body.error;
+        } catch {
+            /* не JSON */
+        }
+        throw new Error(msg);
+    }
+    return data as NotifyResult;
+}

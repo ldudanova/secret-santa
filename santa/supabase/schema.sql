@@ -60,6 +60,7 @@ create table public.assignments (
   santa_id  uuid not null references public.participants(id) on delete cascade,
   giftee_id uuid not null references public.participants(id) on delete cascade,
   seen_at   timestamptz,                          -- когда Санта впервые открыл подопечного
+  tg_notified_at timestamptz,                     -- когда Санте ушло уведомление в Telegram
   unique (box_id, santa_id),
   unique (box_id, giftee_id),
   check (santa_id <> giftee_id)

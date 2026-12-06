@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Navigate } from 'react-router-dom';
 import { supabase } from '../../lib/supabase';
-import { getUnclaimedParticipants, runDraw, type UnclaimedParticipant } from '../../lib/draw';
+import { getUnclaimedParticipants, notifyDraw, runDraw, type NotifyResult, type UnclaimedParticipant } from '../../lib/draw';
 import ExclusionsEditor, { type ExclusionRow } from '../../components/ExclusionsEditor';
 import { card, primaryBtn, secondaryBtn } from '../../components/ui';
 import { useBox } from './BoxLayout';
@@ -49,6 +49,17 @@ function DrawPanel({ boxId, drawn, count, onDone }: { boxId: string; drawn: bool
   const [unclaimed, setUnclaimed] = useState<UnclaimedParticipant[] | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [notify, setNotify] = useState<{ busy: boolean; result?: NotifyResult; error?: string }>({ busy: false });
+
+  /** Уведомления в Telegram. Ошибка здесь не отменяет жеребьёвку — просто покажем её */
+  async function sendNotifications() {
+    setNotify({ busy: true });
+    try {
+      setNotify({ busy: false, result: await notifyDraw(boxId) });
+    } catch (e) {
+      setNotify({ busy: false, error: e instanceof Error ? e.message : String(e) });
+    }
+  }
 
   async function start() {
     setError('');
@@ -62,6 +73,7 @@ function DrawPanel({ boxId, drawn, count, onDone }: { boxId: string; drawn: bool
       if (!window.confirm('Провести жеребьёвку? После неё нельзя будет добавлять участников и менять исключения (пока не отмените жеребьёвку).')) return;
       await runDraw(boxId);
       onDone();
+      void sendNotifications();
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
     } finally {
@@ -76,6 +88,7 @@ function DrawPanel({ boxId, drawn, count, onDone }: { boxId: string; drawn: bool
       await runDraw(boxId, { dropUnclaimed: true });
       setUnclaimed(null);
       onDone();
+      void sendNotifications();
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
     } finally {
@@ -88,7 +101,10 @@ function DrawPanel({ boxId, drawn, count, onDone }: { boxId: string; drawn: bool
     setError('');
     const { error } = await supabase.rpc('reset_draw', { p_box: boxId });
     if (error) setError(error.message);
-    else onDone();
+    else {
+      setNotify({ busy: false });
+      onDone();
+    }
   }
 
   return (
@@ -97,7 +113,13 @@ function DrawPanel({ boxId, drawn, count, onDone }: { boxId: string; drawn: bool
       {drawn ? (
         <>
           <p className="mb-4 text-sm text-slate-500">✅ Жеребьёвка проведена. Участники уже видят, кому дарят подарок, на вкладке «Мой подопечный».</p>
-          <button onClick={reset} className={secondaryBtn}>Отменить жеребьёвку</button>
+          <NotifyStatus state={notify} />
+          <div className="flex flex-wrap gap-2">
+            <button onClick={sendNotifications} disabled={notify.busy} className={secondaryBtn}>
+              {notify.busy ? 'Отправляем…' : '✈️ Отправить уведомления в Telegram'}
+            </button>
+            <button onClick={reset} className={secondaryBtn}>Отменить жеребьёвку</button>
+          </div>
         </>
       ) : unclaimed ? (
         <div className="rounded-xl border border-amber-200 bg-amber-50 p-4">
@@ -125,5 +147,23 @@ function DrawPanel({ boxId, drawn, count, onDone }: { boxId: string; drawn: bool
       )}
       {error && <p className="mt-3 text-sm text-red-600">{error}</p>}
     </section>
+  );
+}
+
+function NotifyStatus({ state }: { state: { busy: boolean; result?: NotifyResult; error?: string } }) {
+  if (state.busy) return <p className="mb-4 text-sm text-slate-500">Отправляем уведомления в Telegram…</p>;
+  if (state.error) return <p className="mb-4 text-sm text-red-600">Не удалось отправить уведомления в Telegram: {state.error}</p>;
+  const r = state.result;
+  if (!r) return null;
+  return (
+    <div className="mb-4 space-y-1 rounded-lg bg-sky-50 p-3 text-sm text-slate-600">
+      <p>✈️ Уведомления в Telegram отправлены: {r.sent}.{r.sent === 0 && r.failed.length === 0 && ' Новых получателей нет.'}</p>
+      {r.no_telegram > 0 && <p className="text-slate-500">Без Telegram (вошли через Google или почту): {r.no_telegram}.</p>}
+      {r.failed.length > 0 && (
+        <p className="text-amber-700">
+          Не доставлено: {r.failed.map((f) => `${f.name} (${f.reason})`).join(', ')}. Попросите их открыть бота и нажать «Start», затем отправьте ещё раз.
+        </p>
+      )}
+    </div>
   );
 }
