@@ -96,7 +96,7 @@ function DrawPanel({ boxId, drawn, count, onDone }: { boxId: string; drawn: bool
       <h2 className="mb-1 text-lg font-semibold text-slate-800">Жеребьёвка</h2>
       {drawn ? (
         <>
-          <p className="mb-4 text-sm text-slate-500">✅ Жеребьёвка проведена. Участники уже видят, кому дарят подарок, на вкладке «Мой обмен».</p>
+          <p className="mb-4 text-sm text-slate-500">✅ Жеребьёвка проведена. Участники уже видят, кому дарят подарок, на вкладке «Мой подопечный».</p>
           <button onClick={reset} className={secondaryBtn}>Отменить жеребьёвку</button>
         </>
       ) : unclaimed ? (

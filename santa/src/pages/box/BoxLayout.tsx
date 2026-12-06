@@ -74,7 +74,7 @@ export default function BoxLayout() {
   const tabs = [
     { to: '', label: 'Участники', show: true },
     { to: 'me', label: 'Моя карточка', show: !!me },
-    { to: 'my', label: 'Мой обмен', show: !!me },
+    { to: 'my', label: 'Мой подопечный', show: !!me },
     { to: 'manage', label: 'Управление', show: isAdmin },
     { to: 'draw', label: 'Жеребьёвка', show: isAdmin },
   ].filter((t) => t.show);
