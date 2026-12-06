@@ -2,6 +2,8 @@ import { useContext } from 'react';
 import { AvatarContext, animalFor } from '../lib/avatars';
 
 const SIZES = {
+  /** на мобиле поменьше, с планшета как sm */
+  xs: 'h-7 w-7 text-base sm:h-9 sm:w-9 sm:text-xl',
   sm: 'h-9 w-9 text-xl',
   md: 'h-14 w-14 text-3xl',
   lg: 'h-24 w-24 text-5xl',

@@ -52,7 +52,7 @@ export default function CreateBoxPage() {
       <Link to="/" className="text-sm text-sky-700 hover:underline">← Мои коробки</Link>
       <h1 className="mb-6 mt-2 text-2xl font-bold text-slate-800">Новая коробка</h1>
 
-      <form onSubmit={submit} className="space-y-6 rounded-2xl bg-white p-6 shadow-sm">
+      <form onSubmit={submit} className="space-y-6 rounded-2xl bg-white p-4 shadow-sm sm:p-6">
         <label className="block">
           <span className="mb-1 block text-sm font-medium text-slate-700">Название</span>
           <input

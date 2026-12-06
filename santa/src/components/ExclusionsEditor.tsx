@@ -137,14 +137,14 @@ export default function ExclusionsEditor({ boxId, participants, exclusions, edit
                   setOpen(isOpen ? null : p.id);
                   if (isEditing) setEditing(null);
                 }}
-                className="flex w-full items-center gap-3 py-3 text-left"
+                className="flex w-full items-center gap-2 py-3 text-left sm:gap-3"
               >
                 <Avatar id={p.id} size="sm" />
-                <span className="flex-1">
-                  <span className="block font-medium text-slate-800">{p.name}</span>
+                <span className="min-w-0 flex-1">
+                  <span className="block break-words font-medium text-slate-800">{p.name}</span>
                   <span className="text-xs text-slate-500">{rows.length ? `исключений: ${rows.length}` : 'нет исключений'}</span>
                 </span>
-                <ChevronIcon open={isOpen} className="text-lg text-indigo-950" />
+                <ChevronIcon open={isOpen} className="shrink-0 text-lg text-indigo-950" />
               </button>
 
               {/* Плавное раскрытие: высота анимируется через grid-template-rows 0fr -> 1fr */}
@@ -154,11 +154,11 @@ export default function ExclusionsEditor({ boxId, participants, exclusions, edit
                 inert={!isOpen}
               >
                 <div className="overflow-hidden">
-                <div className="mb-3 rounded-xl bg-sky-50 p-4">
+                <div className="mb-3 rounded-xl bg-sky-50 p-3 sm:p-4">
                   <div className="mb-3 flex items-center justify-between gap-2">
-                    <p className="text-sm font-medium text-slate-600">{p.name} не будет дарить:</p>
+                    <p className="min-w-0 text-sm font-medium text-slate-600">Не будет дарить:</p>
                     {editable && !isEditing && (
-                      <button onClick={() => startEdit(p.id)} className="flex items-center gap-1.5 text-sm font-medium text-indigo-950 hover:text-indigo-700">
+                      <button onClick={() => startEdit(p.id)} className="flex shrink-0 items-center gap-1.5 text-sm font-medium text-indigo-950 hover:text-indigo-700">
                         <PencilIcon className="text-base" />
                         Изменить
                       </button>
@@ -173,11 +173,11 @@ export default function ExclusionsEditor({ boxId, participants, exclusions, edit
                           .map((c) => {
                             const d = editing!.draft.get(c.id)!;
                             return (
-                              <li key={c.id} className="flex min-h-11 items-center gap-3 py-1.5">
+                              <li key={c.id} className="flex min-h-11 items-center gap-2 py-1.5 sm:gap-3">
                                 <Checkbox
                                   checked={d.checked}
                                   onChange={(v) => updateDraft(c.id, { checked: v })}
-                                  className="flex-1 text-indigo-950"
+                                  className="min-w-0 flex-1 break-words text-sm text-indigo-950 sm:text-base"
                                 >
                                   {c.name}
                                 </Checkbox>
@@ -201,9 +201,9 @@ export default function ExclusionsEditor({ boxId, participants, exclusions, edit
                         const isOwn = x.giver_id === p.id;
                         const other = byId.get(isOwn ? x.receiver_id : x.giver_id);
                         return (
-                          <li key={x.id} className="flex items-center gap-3">
-                            <Avatar id={other?.id ?? x.id} size="sm" />
-                            <span className="flex-1 text-slate-800">
+                          <li key={x.id} className="flex items-center gap-2.5 sm:gap-3">
+                            <Avatar id={other?.id ?? x.id} size="xs" />
+                            <span className="min-w-0 flex-1 break-words text-sm text-slate-800 sm:text-base">
                               {other?.name ?? '—'}
                               {!isOwn && <span className="block text-xs text-slate-500">задано у {other?.name}</span>}
                             </span>
@@ -221,7 +221,7 @@ export default function ExclusionsEditor({ boxId, participants, exclusions, edit
                                       : supabase.from('exclusions').update({ mutual: false }).eq('id', x.id),
                                   ])
                                 }
-                                className="rounded p-1.5 text-lg text-indigo-950 hover:bg-red-50 hover:text-red-600"
+                                className="shrink-0 rounded p-0.5 text-lg text-indigo-950 hover:bg-red-50 hover:text-red-600 sm:p-1.5"
                                 title="Убрать исключение"
                               >
                                 <CloseIcon />
