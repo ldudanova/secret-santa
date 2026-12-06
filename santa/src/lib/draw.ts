@@ -146,6 +146,9 @@ export async function notifyDraw(boxId: string): Promise<NotifyResult> {
         } catch {
             /* не JSON */
         }
+        if (/session/i.test(msg)) {
+            msg = 'вход на сайт устарел. Нажмите «Выйти», войдите снова и повторите отправку';
+        }
         throw new Error(msg);
     }
     return data as NotifyResult;
