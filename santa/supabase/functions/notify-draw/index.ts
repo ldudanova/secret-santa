@@ -5,7 +5,7 @@
 // Секреты (Supabase → Edge Functions → Secrets):
 //   TELEGRAM_BOT_TOKEN — токен бота из @BotFather (обязательно)
 //   SITE_URL           — адрес сайта, по умолчанию https://ldudanova.github.io/secret-santa/
-// SUPABASE_URL и SUPABASE_SERVICE_ROLE_KEY Supabase подставляет сам.
+// SUPABASE_URL и служебный ключ (SUPABASE_SECRET_KEYS или старый SUPABASE_SERVICE_ROLE_KEY) Supabase подставляет сам.
 //
 // Повторный вызов безопасен: кому уже отправили (assignments.tg_notified_at), второй раз не пишем.
 
@@ -19,6 +19,21 @@ const cors = {
 
 function json(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), { status, headers: { ...cors, 'Content-Type': 'application/json' } });
+}
+
+/** Служебный ключ: новый формат (sb_secret_…) или старый service_role */
+function secretKey(): string | undefined {
+  const keys = Deno.env.get('SUPABASE_SECRET_KEYS');
+  if (keys) {
+    try {
+      const parsed = JSON.parse(keys) as Record<string, string>;
+      const k = parsed.default ?? Object.values(parsed)[0];
+      if (k) return k;
+    } catch {
+      /* не JSON */
+    }
+  }
+  return Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? undefined;
 }
 
 const escapeHtml = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -46,14 +61,22 @@ Deno.serve(async (req) => {
   if (!botToken) return json({ error: 'Не задан секрет TELEGRAM_BOT_TOKEN' }, 500);
   const siteUrl = (Deno.env.get('SITE_URL') ?? 'https://ldudanova.github.io/secret-santa/').replace(/\/?$/, '/');
 
-  const admin = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, {
-    auth: { persistSession: false },
-  });
+  const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
+  const serviceKey = secretKey();
+  if (!serviceKey) return json({ error: 'Не найден служебный ключ Supabase (SUPABASE_SECRET_KEYS / SUPABASE_SERVICE_ROLE_KEY)' }, 500);
+  const admin = createClient(supabaseUrl, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
 
-  // Кто вызывает: проверяем токен входа
-  const jwt = (req.headers.get('Authorization') ?? '').replace(/^Bearer\s+/i, '');
-  const { data: caller, error: authError } = await admin.auth.getUser(jwt);
-  if (authError || !caller.user) return json({ error: 'Нужно войти' }, 401);
+  // Кто вызывает: спрашиваем Supabase Auth по токену входа из запроса
+  const authHeader = req.headers.get('Authorization') ?? '';
+  if (!/^Bearer\s+\S+/i.test(authHeader)) return json({ error: 'Нужно войти (нет токена входа)' }, 401);
+  const userRes = await fetch(`${supabaseUrl}/auth/v1/user`, {
+    headers: { Authorization: authHeader, apikey: req.headers.get('apikey') ?? serviceKey },
+  });
+  if (!userRes.ok) {
+    const body = await userRes.json().catch(() => ({}));
+    return json({ error: `Нужно войти (${body.msg ?? body.message ?? body.error_description ?? `HTTP ${userRes.status}`})` }, 401);
+  }
+  const caller = { user: (await userRes.json()) as { id: string } };
 
   let boxId: string | undefined;
   try {
