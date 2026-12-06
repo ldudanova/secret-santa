@@ -7,8 +7,6 @@ import { card, inputCls, primaryBtn } from '../../components/ui';
 import type { Participant } from '../../lib/types';
 import { useBox } from './BoxLayout';
 
-const DECOR = ['❄️', '🎄', '🎁', '✨', '⛄'];
-
 /** Вкладка «Участники»: сетка карточек */
 export default function BoxHome() {
   const { box, participants, me, isAdmin, seen, reload } = useBox();
@@ -51,7 +49,7 @@ export default function BoxHome() {
           </p>
         ) : (
           <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {participants.map((p, i) => {
+            {participants.map((p) => {
               const canOpen = isAdmin || p.user_id === user?.id;
               const inner = (
                 <>
@@ -63,7 +61,9 @@ export default function BoxHome() {
                     </span>
                     <span className={`block text-sm ${p.user_id ? 'text-slate-500' : 'text-amber-700'}`}>{subtitle(p)}</span>
                   </span>
-                  <span className="pointer-events-none absolute bottom-2 right-3 text-xl opacity-30">{DECOR[i % DECOR.length]}</span>
+                  {box.status === 'drawn' && seen.has(p.id) && (
+                    <span className="pointer-events-none absolute bottom-2 right-3 text-xl opacity-30" title="Знает, кому дарить">🎁</span>
+                  )}
                 </>
               );
               const cls = 'relative flex items-center gap-4 rounded-2xl bg-white p-5 shadow-sm';
