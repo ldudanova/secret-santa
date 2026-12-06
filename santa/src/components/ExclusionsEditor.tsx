@@ -3,6 +3,8 @@ import { supabase } from '../lib/supabase';
 import type { Participant } from '../lib/types';
 import Avatar from './Avatar';
 import Toggle from './Toggle';
+import Checkbox from './Checkbox';
+import { ChevronIcon, CloseIcon, PencilIcon } from './icons';
 import { card, primaryBtn, secondaryBtn } from './ui';
 
 export interface ExclusionRow {
@@ -119,10 +121,9 @@ export default function ExclusionsEditor({ boxId, participants, exclusions, edit
         ℹ️ Укажите, кто кому не должен дарить подарок, например пары или соседи. «Взаимно» значит, что и второй не дарит первому.
         {!editable && ' После жеребьёвки исключения менять нельзя.'}
       </p>
-      <label className="mb-2 flex items-center gap-2 text-sm text-slate-600">
-        <input type="checkbox" checked={onlyWith} onChange={(e) => setOnlyWith(e.target.checked)} />
+      <Checkbox checked={onlyWith} onChange={setOnlyWith} className="mb-2 text-sm text-slate-600">
         Показывать только с исключениями
-      </label>
+      </Checkbox>
 
       <ul className="divide-y divide-slate-100">
         {shown.map((p) => {
@@ -143,7 +144,7 @@ export default function ExclusionsEditor({ boxId, participants, exclusions, edit
                   <span className="block font-medium text-slate-800">{p.name}</span>
                   <span className="text-xs text-slate-500">{rows.length ? `исключений: ${rows.length}` : 'нет исключений'}</span>
                 </span>
-                <span className="text-slate-400">{isOpen ? '▲' : '▼'}</span>
+                <ChevronIcon open={isOpen} className="text-lg text-indigo-950" />
               </button>
 
               {isOpen && (
@@ -151,30 +152,29 @@ export default function ExclusionsEditor({ boxId, participants, exclusions, edit
                   <div className="mb-3 flex items-center justify-between gap-2">
                     <p className="text-sm font-medium text-slate-600">{p.name} не будет дарить:</p>
                     {editable && !isEditing && (
-                      <button onClick={() => startEdit(p.id)} className="text-sm font-medium text-indigo-700 hover:underline">
-                        ✏️ Изменить
+                      <button onClick={() => startEdit(p.id)} className="flex items-center gap-1.5 text-sm font-medium text-indigo-950 hover:text-indigo-700">
+                        <PencilIcon className="text-base" />
+                        Изменить
                       </button>
                     )}
                   </div>
 
                   {isEditing ? (
                     <>
-                      <ul className="divide-y divide-sky-100">
+                      <ul className="divide-y divide-sky-200/60">
                         {participants
                           .filter((c) => c.id !== p.id)
                           .map((c) => {
                             const d = editing!.draft.get(c.id)!;
                             return (
                               <li key={c.id} className="flex min-h-11 items-center gap-3 py-1.5">
-                                <label className="flex flex-1 cursor-pointer items-center gap-3">
-                                  <input
-                                    type="checkbox"
-                                    className="h-4 w-4"
-                                    checked={d.checked}
-                                    onChange={(e) => updateDraft(c.id, { checked: e.target.checked })}
-                                  />
-                                  <span className="text-slate-800">{c.name}</span>
-                                </label>
+                                <Checkbox
+                                  checked={d.checked}
+                                  onChange={(v) => updateDraft(c.id, { checked: v })}
+                                  className="flex-1 text-indigo-950"
+                                >
+                                  {c.name}
+                                </Checkbox>
                                 {d.checked && (
                                   <Toggle checked={d.mutual} onChange={(v) => updateDraft(c.id, { mutual: v })} label="Взаимно" />
                                 )}
@@ -215,10 +215,10 @@ export default function ExclusionsEditor({ boxId, participants, exclusions, edit
                                       : supabase.from('exclusions').update({ mutual: false }).eq('id', x.id),
                                   ])
                                 }
-                                className="rounded px-2 text-slate-400 hover:bg-red-50 hover:text-red-600"
+                                className="rounded p-1.5 text-lg text-indigo-950 hover:bg-red-50 hover:text-red-600"
                                 title="Убрать исключение"
                               >
-                                ✕
+                                <CloseIcon />
                               </button>
                             )}
                           </li>

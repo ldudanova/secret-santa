@@ -10,18 +10,25 @@ export default function Toggle({
   disabled?: boolean;
   label: string;
 }) {
+  const readOnly = disabled || !onChange;
   return (
     <button
       type="button"
       role="switch"
       aria-checked={checked}
-      disabled={disabled || !onChange}
+      disabled={readOnly}
       onClick={() => onChange?.(!checked)}
-      className="flex items-center gap-2 text-sm text-slate-700 disabled:cursor-default disabled:opacity-60"
+      className="group flex items-center gap-2.5 text-sm font-medium text-indigo-950 disabled:cursor-default"
     >
-      <span className={`relative h-6 w-11 rounded-full transition ${checked ? 'bg-indigo-700' : 'bg-slate-300'}`}>
+      <span
+        className={`relative h-7 w-12 rounded-full transition-colors duration-200 ${
+          checked ? 'bg-[#2c5698]' : 'bg-slate-200'
+        } ${readOnly ? '' : 'group-hover:brightness-110'} group-focus-visible:ring-2 group-focus-visible:ring-sky-400 group-focus-visible:ring-offset-2`}
+      >
         <span
-          className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all ${checked ? 'left-[22px]' : 'left-0.5'}`}
+          className={`absolute top-1 h-5 w-5 rounded-full bg-white shadow-sm transition-all duration-200 ${
+            checked ? 'left-6' : 'left-1'
+          }`}
         />
       </span>
       {label}

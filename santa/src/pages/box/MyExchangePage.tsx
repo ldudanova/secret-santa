@@ -20,12 +20,17 @@ export default function MyExchangePage() {
   const [assignment, setAssignment] = useState<Assignment | null | undefined>(undefined);
   const [details, setDetails] = useState<ParticipantDetails | null>(null);
   const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
 
   useEffect(() => {
     if (!me || box.status !== 'drawn') return;
     (async () => {
       // RLS отдаёт участнику только строку, где он Санта
-      const { data } = await supabase.from('assignments').select('giftee_id, seen_at').eq('santa_id', me.id).maybeSingle();
+      const { data, error } = await supabase.from('assignments').select('giftee_id, seen_at').eq('santa_id', me.id).maybeSingle();
+      if (error) {
+        setError(error.message);
+        return;
+      }
       const a = data as Assignment | null;
       setAssignment(a);
       if (a) {
@@ -39,8 +44,12 @@ export default function MyExchangePage() {
 
   async function reveal() {
     setBusy(true);
-    await supabase.rpc('mark_giftee_seen', { p_box: box.id });
+    const { error } = await supabase.rpc('mark_giftee_seen', { p_box: box.id });
     setBusy(false);
+    if (error) {
+      setError(error.message);
+      return;
+    }
     setAssignment((a) => (a ? { ...a, seen_at: new Date().toISOString() } : a));
     reload(); // чтобы у меня в списке участников появилось «знает, кому дарить»
   }
@@ -57,6 +66,7 @@ export default function MyExchangePage() {
       </section>
     );
   }
+  if (error) return <p className={`${card} text-red-600`}>Не удалось загрузить подопечного: {error}</p>;
   if (assignment === undefined) return <p className="text-slate-500">Загрузка…</p>;
 
   const giftee = assignment ? participants.find((p) => p.id === assignment.giftee_id) : undefined;
