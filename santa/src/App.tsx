@@ -1,58 +1,60 @@
-import { useEffect, useState } from 'react';
-import type { Session } from '@supabase/supabase-js';
+import { useEffect } from 'react';
+import { Link, Outlet, Route, Routes, useNavigate } from 'react-router-dom';
 import { supabase } from './lib/supabase';
+import { displayName, useAuth } from './auth/AuthProvider';
+import { takeReturnTo } from './auth/returnTo';
+import RequireAuth from './auth/RequireAuth';
+import LoginPage from './auth/LoginPage';
+import BoxesPage from './pages/BoxesPage';
+import CreateBoxPage from './pages/CreateBoxPage';
+import BoxPage from './pages/BoxPage';
 
-export default function App() {
-  const [session, setSession] = useState<Session | null>(null);
-  const [email, setEmail] = useState('');
-  const [msg, setMsg] = useState('');
+function Layout() {
+  const { user } = useAuth();
+  const navigate = useNavigate();
 
+  // Вернуть пользователя туда, куда он шёл до входа (например, по ссылке-приглашению)
   useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => setSession(data.session));
-    const { data: sub } = supabase.auth.onAuthStateChange((_e, s) => setSession(s));
-    return () => sub.subscription.unsubscribe();
-  }, []);
-
-  async function sendLink() {
-    const { error } = await supabase.auth.signInWithOtp({
-      email,
-      options: { emailRedirectTo: window.location.origin + import.meta.env.BASE_URL },
-    });
-    setMsg(error ? error.message : 'Ссылка отправлена, проверьте почту');
-  }
-
-  async function checkDb() {
-    const { data, error } = await supabase.from('boxes').select('*');
-    setMsg(error ? `Ошибка: ${error.message}` : `БД работает, коробок: ${data.length}`);
-  }
+    if (!user) return;
+    const path = takeReturnTo();
+    if (path) navigate(path, { replace: true });
+  }, [user, navigate]);
 
   return (
-    <div className="mx-auto max-w-sm space-y-3 p-6">
-      <h1 className="text-xl font-bold">Тайный Санта</h1>
-      {session ? (
-        <>
-          <p>Вы вошли как {session.user.email}</p>
-          <button className="rounded bg-blue-600 px-3 py-1 text-white" onClick={checkDb}>
-            Проверить БД
-          </button>
-          <button className="ml-2 rounded border px-3 py-1" onClick={() => supabase.auth.signOut()}>
-            Выйти
-          </button>
-        </>
-      ) : (
-        <>
-          <input
-            className="w-full rounded border p-2"
-            placeholder="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-          />
-          <button className="rounded bg-blue-600 px-3 py-1 text-white" onClick={sendLink}>
-            Получить ссылку для входа
-          </button>
-        </>
-      )}
-      {msg && <p className="text-sm">{msg}</p>}
+    <div className="min-h-screen bg-sky-50">
+      <header className="border-b border-sky-100 bg-white">
+        <div className="mx-auto flex max-w-4xl items-center justify-between gap-4 px-4 py-3">
+          <Link to="/" className="text-lg font-bold text-sky-800">🎅 Тайный Санта</Link>
+          {user && (
+            <div className="flex items-center gap-3 text-sm">
+              <span className="hidden text-slate-600 sm:inline">{displayName(user)}</span>
+              <button
+                onClick={() => supabase.auth.signOut()}
+                className="rounded-lg border border-slate-300 px-3 py-1 text-slate-700 hover:bg-slate-50"
+              >
+                Выйти
+              </button>
+            </div>
+          )}
+        </div>
+      </header>
+      <main className="mx-auto max-w-4xl px-4 py-8">
+        <Outlet />
+      </main>
     </div>
+  );
+}
+
+export default function App() {
+  return (
+    <Routes>
+      <Route element={<Layout />}>
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/" element={<RequireAuth><BoxesPage /></RequireAuth>} />
+        <Route path="/boxes/new" element={<RequireAuth><CreateBoxPage /></RequireAuth>} />
+        <Route path="/boxes/:id" element={<RequireAuth><BoxPage /></RequireAuth>} />
+        <Route path="*" element={<p className="text-slate-500">Страница не найдена. <Link to="/" className="text-sky-700 underline">На главную</Link></p>} />
+      </Route>
+    </Routes>
   );
 }
