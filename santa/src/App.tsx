@@ -9,6 +9,7 @@ import BoxesPage from './pages/BoxesPage';
 import CreateBoxPage from './pages/CreateBoxPage';
 import BoxPage from './pages/BoxPage';
 import JoinPage from './pages/JoinPage';
+import ParticipantPage from './pages/ParticipantPage';
 
 function Layout() {
   const { user } = useAuth();
@@ -54,6 +55,7 @@ export default function App() {
         <Route path="/" element={<RequireAuth><BoxesPage /></RequireAuth>} />
         <Route path="/boxes/new" element={<RequireAuth><CreateBoxPage /></RequireAuth>} />
         <Route path="/boxes/:id" element={<RequireAuth><BoxPage /></RequireAuth>} />
+        <Route path="/boxes/:id/p/:pid" element={<RequireAuth><ParticipantPage /></RequireAuth>} />
         <Route path="/join/:code" element={<RequireAuth><JoinPage /></RequireAuth>} />
         <Route path="*" element={<p className="text-slate-500">Страница не найдена. <Link to="/" className="text-sky-700 underline">На главную</Link></p>} />
       </Route>

@@ -83,10 +83,16 @@ language sql stable security definer set search_path = public as $$
   select exists (select 1 from boxes where id = p_box and status = 'draft');
 $$;
 
--- Детали участника видит он сам и тот, кто ему дарит (его Санта)
+-- Детали участника видит он сам, организатор коробки и тот, кто ему дарит (его Санта)
 create or replace function public.can_read_details(p_participant uuid) returns boolean
 language sql stable security definer set search_path = public as $$
   select exists (select 1 from participants where id = p_participant and user_id = auth.uid())
+      or exists (
+        select 1
+        from participants p
+        join boxes b on b.id = p.box_id
+        where p.id = p_participant and b.admin_id = auth.uid()
+      )
       or exists (
         select 1
         from assignments a
@@ -127,7 +133,7 @@ create policy participants_delete on public.participants for delete to authentic
 revoke update on public.participants from authenticated;
 grant  update (name, avatar_url) on public.participants to authenticated;
 
--- participant_details: читает владелец и его Санта, пишет только владелец
+-- participant_details: читают владелец, организатор и Санта; пишет только владелец
 create policy details_select on public.participant_details for select to authenticated
   using (public.can_read_details(participant_id));
 create policy details_write on public.participant_details for all to authenticated

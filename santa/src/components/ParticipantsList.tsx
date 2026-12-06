@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react';
+import { Link } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
 import type { Box, Participant } from '../lib/types';
 import { card, inputCls, primaryBtn } from './ui';
@@ -63,9 +64,11 @@ export default function ParticipantsList({ box, participants, isAdmin, myId, onC
         <p className="text-sm text-slate-500">Пока никого нет.</p>
       ) : (
         <ul className="divide-y divide-slate-100">
-          {participants.map((p) => (
-            <li key={p.id} className="flex items-center justify-between gap-3 py-2">
-              <div className="flex items-center gap-3">
+          {participants.map((p) => {
+            // Свою карточку открывает каждый, чужие — только организатор
+            const canOpen = isAdmin || p.user_id === myId;
+            const content = (
+              <>
                 <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-sky-100 text-sm font-semibold text-sky-800">
                   {p.name.slice(0, 1).toUpperCase()}
                 </span>
@@ -81,7 +84,21 @@ export default function ParticipantsList({ box, participants, isAdmin, myId, onC
                     ещё не зарегистрировался
                   </span>
                 )}
-              </div>
+                {canOpen && <span className="ml-auto pl-2 text-slate-300 group-hover:text-sky-600">›</span>}
+              </>
+            );
+            return (
+            <li key={p.id} className="flex items-center justify-between gap-2">
+              {canOpen ? (
+                <Link
+                  to={`/boxes/${box.id}/p/${p.id}`}
+                  className="group -mx-2 flex flex-1 items-center gap-3 rounded-lg px-2 py-2 hover:bg-sky-50"
+                >
+                  {content}
+                </Link>
+              ) : (
+                <div className="flex flex-1 items-center gap-3 py-2">{content}</div>
+              )}
               {editable && (
                 <button
                   onClick={() => remove(p)}
@@ -92,7 +109,8 @@ export default function ParticipantsList({ box, participants, isAdmin, myId, onC
                 </button>
               )}
             </li>
-          ))}
+            );
+          })}
         </ul>
       )}
 

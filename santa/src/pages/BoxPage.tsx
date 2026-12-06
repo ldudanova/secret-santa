@@ -5,7 +5,6 @@ import { displayName, useAuth } from '../auth/AuthProvider';
 import { formatBudget, type Box, type Participant } from '../lib/types';
 import ParticipantsList from '../components/ParticipantsList';
 import InviteLink from '../components/InviteLink';
-import MyCard from '../components/MyCard';
 import { card, inputCls, primaryBtn } from '../components/ui';
 
 export default function BoxPage() {
@@ -58,12 +57,17 @@ export default function BoxPage() {
         </p>
       </div>
 
-      {isAdmin && box.status === 'draft' && <InviteLink code={box.invite_code} />}
-
-      {me && <MyCard me={me} onNameChange={load} />}
-
-      {isAdmin && !me && box.status === 'draft' && (
-        <AdminJoin inviteCode={box.invite_code} defaultName={displayName(user)} onJoined={load} />
+      {me && (
+        <Link
+          to={`/boxes/${box.id}/p/${me.id}`}
+          className="flex items-center justify-between gap-3 rounded-2xl bg-sky-600 px-6 py-4 text-white shadow-sm hover:bg-sky-700"
+        >
+          <span>
+            <span className="block font-semibold">Моя карточка</span>
+            <span className="text-sm text-sky-100">Пожелания, адрес и телефон для вашего Санты</span>
+          </span>
+          <span className="text-2xl">→</span>
+        </Link>
       )}
 
       <ParticipantsList
@@ -73,6 +77,12 @@ export default function BoxPage() {
         myId={user?.id}
         onChange={load}
       />
+
+      {isAdmin && box.status === 'draft' && <InviteLink code={box.invite_code} />}
+
+      {isAdmin && !me && box.status === 'draft' && (
+        <AdminJoin inviteCode={box.invite_code} defaultName={displayName(user)} onJoined={load} />
+      )}
     </div>
   );
 }
