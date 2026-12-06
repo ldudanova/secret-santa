@@ -13,6 +13,35 @@ export interface Box {
   created_at: string;
 }
 
+export interface Participant {
+  id: string;
+  box_id: string;
+  /** null — карточку внёс админ, и её ещё никто не занял */
+  user_id: string | null;
+  name: string;
+  avatar_url: string | null;
+  created_at: string;
+}
+
+export interface ParticipantDetails {
+  participant_id: string;
+  wishes: string | null;
+  address: string | null;
+  phone: string | null;
+}
+
+/** Ответ get_box_by_invite() */
+export interface InviteInfo {
+  id: string;
+  name: string;
+  status: BoxStatus;
+  free_participants: { id: string; name: string }[];
+}
+
+export function inviteUrl(code: string): string {
+  return `${window.location.origin}${import.meta.env.BASE_URL}#/join/${code}`;
+}
+
 export const MAX_BOXES = 3;
 
 export const CURRENCIES = [
