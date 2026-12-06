@@ -66,7 +66,7 @@ export default function BoxHome() {
                   <span className="pointer-events-none absolute bottom-2 right-3 text-xl opacity-30">{DECOR[i % DECOR.length]}</span>
                 </>
               );
-              const cls = 'relative flex items-center gap-4 rounded-2xl border border-white bg-gradient-to-br from-sky-50 to-sky-100 p-5 shadow-sm';
+              const cls = 'relative flex items-center gap-4 rounded-2xl bg-white p-5 shadow-sm';
               return (
                 <li key={p.id}>
                   {canOpen ? (

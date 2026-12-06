@@ -54,7 +54,7 @@ export default function MyExchangePage() {
     reload(); // чтобы у меня в списке участников появилось «знает, кому дарить»
   }
 
-  const panel = `${card} mx-auto flex max-w-md flex-col items-center bg-gradient-to-b from-sky-50 to-white text-center`;
+  const panel = `${card} mx-auto flex max-w-xl flex-col items-center text-center`;
 
   if (box.status !== 'drawn') {
     return (
@@ -90,26 +90,53 @@ export default function MyExchangePage() {
   }
 
   const budget = formatBudget(box);
+  const address = details?.address?.trim();
+  const phone = details?.phone?.trim();
+
   return (
-    <section className={panel}>
-      <h2 className="text-2xl font-bold text-indigo-950">{giftee.name}</h2>
-      <p className="mb-4 text-sm text-slate-500">Тот, кому вы дарите подарок</p>
-      <Avatar id={giftee.id} size="lg" />
-      <dl className="mt-6 w-full space-y-4 text-left">
-        {budget && <Field label="Бюджет подарка" value={budget} />}
-        <Field label="Пожелания" value={details?.wishes} />
-        <Field label="Адрес" value={details?.address} />
-        <Field label="Телефон" value={details?.phone} />
-      </dl>
+    <section className={`${card} mx-auto max-w-xl`}>
+      <div className="flex items-start gap-5">
+        <div className="min-w-0 flex-1">
+          <h2 className="text-3xl font-bold text-indigo-950">{giftee.name}</h2>
+          <p className="mt-1 text-slate-500">Тот, кому вы дарите подарок</p>
+
+          <div className="mt-4 space-y-1.5 text-sm text-slate-600">
+            {budget && <Contact icon="💶" label="Бюджет" value={budget} />}
+            {!address && !phone ? (
+              // Ничего не указано — обе строки в одну линию, чтобы не занимать место
+              <div className="flex flex-wrap gap-x-5 gap-y-1">
+                <Contact icon="📍" label="Адрес" />
+                <Contact icon="📞" label="Телефон" />
+              </div>
+            ) : (
+              <>
+                <Contact icon="📍" label="Адрес" value={address} />
+                <Contact icon="📞" label="Телефон" value={phone} />
+              </>
+            )}
+          </div>
+        </div>
+        <Avatar id={giftee.id} size="lg" />
+      </div>
+
+      <div className="mt-6 border-t border-slate-100 pt-5">
+        <h3 className="text-xl font-semibold text-indigo-950">Пожелания</h3>
+        <p className="mt-2 whitespace-pre-wrap text-lg text-slate-800">
+          {details?.wishes?.trim() || <span className="text-base text-slate-400">Подопечный пока ничего не написал</span>}
+        </p>
+      </div>
     </section>
   );
 }
 
-function Field({ label, value }: { label: string; value: string | null | undefined }) {
+function Contact({ icon, label, value }: { icon: string; label: string; value?: string | null }) {
   return (
-    <div>
-      <dt className="text-sm font-medium text-slate-500">{label}</dt>
-      <dd className="mt-0.5 whitespace-pre-wrap text-slate-800">{value || <span className="text-slate-400">не указано</span>}</dd>
-    </div>
+    <p className="flex items-start gap-2">
+      <span aria-hidden>{icon}</span>
+      <span>
+        <span className="text-slate-500">{label}: </span>
+        {value ? <span className="whitespace-pre-wrap text-slate-800">{value}</span> : <span className="text-slate-400">не указан</span>}
+      </span>
+    </p>
   );
 }
