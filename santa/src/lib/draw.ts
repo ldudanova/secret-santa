@@ -74,21 +74,54 @@ export function toPairs(path: string[]): { santa: string; giftee: string }[] {
     return path.map((santa, i) => ({ santa, giftee: path[(i + 1) % path.length] }));
 }
 
-/** Полный сценарий: прочитать участников и исключения, провести жеребьёвку, сохранить */
-export async function runDraw(boxId: string): Promise<void> {
+export interface UnclaimedParticipant {
+    id: string;
+    name: string;
+}
+
+/**
+ * Карточки, которые админ внёс, но никто ещё не занял по ссылке-приглашению.
+ * Вызывайте перед жеребьёвкой: если список не пустой, покажите админу предупреждение
+ * с выбором «Подождать» (ничего не делать) или «Продолжить» (runDraw с dropUnclaimed: true).
+ */
+export async function getUnclaimedParticipants(boxId: string): Promise<UnclaimedParticipant[]> {
+    const { data, error } = await supabase
+        .from('participants')
+        .select('id, name')
+        .eq('box_id', boxId)
+        .is('user_id', null)
+        .order('name');
+    if (error) throw error;
+    return data ?? [];
+}
+
+/**
+ * Полный сценарий: прочитать участников и исключения, провести жеребьёвку, сохранить.
+ * В круг попадают только занятые карточки.
+ * dropUnclaimed: true — незанятые карточки удаляются на сервере в момент сохранения.
+ * dropUnclaimed: false — если незанятые карточки есть, сервер вернёт ошибку.
+ */
+export async function runDraw(boxId: string, { dropUnclaimed = false } = {}): Promise<void> {
     const [participantsRes, exclusionsRes] = await Promise.all([
-        supabase.from('participants').select('id').eq('box_id', boxId),
+        supabase.from('participants').select('id').eq('box_id', boxId).not('user_id', 'is', null),
         supabase.from('exclusions').select('giver_id, receiver_id, mutual').eq('box_id', boxId),
     ]);
     if (participantsRes.error) throw participantsRes.error;
     if (exclusionsRes.error) throw exclusionsRes.error;
 
     const ids = (participantsRes.data ?? []).map((p) => p.id as string);
+    if (ids.length < 3) {
+        throw new Error('Для жеребьёвки нужно минимум 3 зарегистрированных участника');
+    }
     const path = drawCycle(ids, buildForbidden(exclusionsRes.data ?? []));
     if (!path) {
         throw new Error('Не удалось провести жеребьёвку: уберите часть исключений или добавьте участников');
     }
 
-    const { error } = await supabase.rpc('save_draw', { p_box: boxId, p_pairs: toPairs(path) });
+    const { error } = await supabase.rpc('save_draw', {
+        p_box: boxId,
+        p_pairs: toPairs(path),
+        p_drop_unclaimed: dropUnclaimed,
+    });
     if (error) throw error;
 }
