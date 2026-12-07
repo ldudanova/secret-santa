@@ -103,8 +103,8 @@ Deno.serve(async (req) => {
       return json({ ok: true });
     }
 
-    // Один Telegram — один аккаунт: если этот чат был привязан к другому аккаунту, перепривязываем
-    await admin.from('telegram_links').delete().eq('chat_id', chatId);
+    // Один Telegram можно привязать к нескольким аккаунтам сайта (например, вход через почту и через Telegram):
+    // тогда бот напишет по каждой коробке каждого аккаунта
     const { error } = await admin.from('telegram_links').upsert({
       user_id: code.user_id,
       chat_id: chatId,
@@ -124,7 +124,7 @@ Deno.serve(async (req) => {
 
   if (command === '/stop') {
     await admin.from('telegram_links').delete().eq('chat_id', chatId);
-    await reply(chatId, '🔕 Уведомления отключены. Включить снова можно на сайте, в своей карточке.');
+    await reply(chatId, '🔕 Уведомления отключены для всех ваших аккаунтов на сайте. Включить снова можно в своей карточке.');
     return json({ ok: true });
   }
 
