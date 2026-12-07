@@ -3,6 +3,7 @@ import { Navigate } from 'react-router-dom';
 import { supabase } from '../../lib/supabase';
 import { getUnclaimedParticipants, notifyDraw, runDraw, type NotifyResult, type UnclaimedParticipant } from '../../lib/draw';
 import ExclusionsEditor, { type ExclusionRow } from '../../components/ExclusionsEditor';
+import TrialDraw from '../../components/TrialDraw';
 import { card, primaryBtn, secondaryBtn } from '../../components/ui';
 import { useBox } from './BoxLayout';
 
@@ -30,6 +31,14 @@ export default function DrawPage() {
   return (
     <div className="space-y-6">
       <DrawPanel boxId={box.id} drawn={box.status === 'drawn'} count={participants.length} onDone={reload} duplicates={sharedTelegram.length} />
+      {box.status === 'draft' && (
+        // key: после изменения исключений или участников старый результат проверки сбрасывается
+        <TrialDraw
+          key={participants.map((p) => p.id).join() + exclusions.map((e) => e.id + e.mutual).join()}
+          participants={participants}
+          exclusions={exclusions}
+        />
+      )}
       <ExclusionsEditor
         boxId={box.id}
         participants={participants}
