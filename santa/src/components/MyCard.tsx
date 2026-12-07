@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { supabase } from '../lib/supabase';
+import { friendlyError } from '../lib/errors';
 import type { Participant, ParticipantDetails } from '../lib/types';
 import { card, inputCls, primaryBtn } from './ui';
 import Avatar from './Avatar';
@@ -49,7 +50,7 @@ export default function MyCard({ me, onNameChange, title = 'Моя карточ�
       const { error } = await supabase.from('participants').update({ name: trimmedName }).eq('id', me.id);
       if (error) {
         setBusy(false);
-        setStatus({ ok: false, text: error.message });
+        setStatus({ ok: false, text: friendlyError(error) });
         return;
       }
       onNameChange();

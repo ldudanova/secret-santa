@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { supabase } from '../../lib/supabase';
+import { friendlyError } from '../../lib/errors';
 import { displayName, useAuth } from '../../auth/AuthProvider';
 import Avatar from '../../components/Avatar';
 import { card, inputCls, primaryBtn } from '../../components/ui';
@@ -92,7 +93,7 @@ function AdminJoin({ inviteCode, defaultName, onJoined }: { inviteCode: string; 
   async function join() {
     setError('');
     const { error } = await supabase.rpc('join_box', { p_code: inviteCode, p_name: name });
-    if (error) setError(error.message);
+    if (error) setError(friendlyError(error));
     else onJoined();
   }
 

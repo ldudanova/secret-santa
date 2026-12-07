@@ -8,7 +8,7 @@ import { useBox } from './BoxLayout';
 
 /** Вкладка «Жеребьёвка» (только организатор): исключения и запуск */
 export default function DrawPage() {
-  const { box, participants, isAdmin, reload } = useBox();
+  const { box, participants, isAdmin, reload, sharedTelegram } = useBox();
   const [exclusions, setExclusions] = useState<ExclusionRow[]>([]);
   const [version, setVersion] = useState(0);
   const reloadExclusions = useCallback(() => setVersion((v) => v + 1), []);
@@ -29,7 +29,7 @@ export default function DrawPage() {
 
   return (
     <div className="space-y-6">
-      <DrawPanel boxId={box.id} drawn={box.status === 'drawn'} count={participants.length} onDone={reload} />
+      <DrawPanel boxId={box.id} drawn={box.status === 'drawn'} count={participants.length} onDone={reload} duplicates={sharedTelegram.length} />
       <ExclusionsEditor
         boxId={box.id}
         participants={participants}
@@ -45,7 +45,24 @@ export default function DrawPage() {
 
 // ---------------------------------------------------------------------------
 
-function DrawPanel({ boxId, drawn, count, onDone }: { boxId: string; drawn: boolean; count: number; onDone: () => void }) {
+function DrawPanel({
+  boxId,
+  drawn,
+  count,
+  onDone,
+  duplicates,
+}: {
+  boxId: string;
+  drawn: boolean;
+  count: number;
+  onDone: () => void;
+  /** Сколько групп карточек с общим Telegram (возможные дубли) */
+  duplicates: number;
+}) {
+  const duplicatesOk = () =>
+    duplicates === 0 ||
+    window.confirm('Похоже, в коробке есть один и тот же человек с двумя карточками (см. предупреждение выше). Ему достанутся два подопечных. Всё равно провести жеребьёвку?');
+
   const [unclaimed, setUnclaimed] = useState<UnclaimedParticipant[] | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -65,6 +82,7 @@ function DrawPanel({ boxId, drawn, count, onDone }: { boxId: string; drawn: bool
     setError('');
     setBusy(true);
     try {
+      if (!duplicatesOk()) return;
       const list = await getUnclaimedParticipants(boxId);
       if (list.length > 0) {
         setUnclaimed(list); // покажем предупреждение и дождёмся решения

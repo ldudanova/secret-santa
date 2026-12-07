@@ -15,6 +15,8 @@ export interface BoxContext {
   seen: Set<string>;
   /** Перечитать коробку и участников */
   reload: () => void;
+  /** Группы карточек с общим Telegram (скорее всего, один человек с двумя аккаунтами) */
+  sharedTelegram: string[][];
 }
 
 // eslint-disable-next-line react-refresh/only-export-components
@@ -29,6 +31,7 @@ export default function BoxLayout() {
   const [box, setBox] = useState<Box | null | undefined>(undefined);
   const [participants, setParticipants] = useState<Participant[]>([]);
   const [seen, setSeen] = useState<Set<string>>(new Set());
+  const [sharedTelegram, setSharedTelegram] = useState<string[][]>([]);
   const [error, setError] = useState('');
   const [version, setVersion] = useState(0);
   const reload = useCallback(() => setVersion((v) => v + 1), []);
@@ -39,7 +42,8 @@ export default function BoxLayout() {
       supabase.from('boxes').select('*').eq('id', id!).maybeSingle(),
       supabase.from('participants').select('*').eq('box_id', id!).order('created_at'),
       supabase.rpc('box_seen_status', { p_box: id }),
-    ]).then(([boxRes, partRes, seenRes]) => {
+      supabase.rpc('box_shared_telegram', { p_box: id }),
+    ]).then(([boxRes, partRes, seenRes, sharedRes]) => {
       if (cancelled) return;
       if (boxRes.error || partRes.error) {
         setError((boxRes.error ?? partRes.error)!.message);
@@ -49,6 +53,12 @@ export default function BoxLayout() {
       setParticipants((partRes.data ?? []) as Participant[]);
       const rows = (seenRes.data ?? []) as { participant_id: string; seen: boolean }[];
       setSeen(new Set(rows.filter((r) => r.seen).map((r) => r.participant_id)));
+      // Ошибку не показываем: если миграция 007 ещё не запущена, просто нет предупреждений
+      const groups = new Map<number, string[]>();
+      for (const r of (sharedRes.data ?? []) as { participant_id: string; group_no: number }[]) {
+        groups.set(r.group_no, [...(groups.get(r.group_no) ?? []), r.participant_id]);
+      }
+      setSharedTelegram([...groups.values()]);
     });
     return () => {
       cancelled = true;
@@ -79,7 +89,7 @@ export default function BoxLayout() {
     { to: 'draw', label: 'Жеребьёвка', show: isAdmin },
   ].filter((t) => t.show);
 
-  const ctx: BoxContext = { box, participants, me, isAdmin, seen, reload };
+  const ctx: BoxContext = { box, participants, me, isAdmin, seen, reload, sharedTelegram };
 
   return (
     <div className="space-y-6">
@@ -110,9 +120,56 @@ export default function BoxLayout() {
         </nav>
       )}
 
+      <SharedTelegramWarning groups={sharedTelegram} participants={participants} me={me} isAdmin={isAdmin} />
+
       <AvatarContext.Provider value={animals}>
         <Outlet context={ctx} />
       </AvatarContext.Provider>
+    </div>
+  );
+}
+
+/**
+ * Две карточки одной коробки подключены к одному Telegram — почти наверняка это один человек
+ * с двумя аккаунтами (например, вошёл через почту и через Telegram). Ему достанутся два подопечных.
+ */
+function SharedTelegramWarning({
+  groups,
+  participants,
+  me,
+  isAdmin,
+}: {
+  groups: string[][];
+  participants: Participant[];
+  me: Participant | undefined;
+  isAdmin: boolean;
+}) {
+  if (groups.length === 0) return null;
+  const nameOf = (id: string) => participants.find((p) => p.id === id)?.name ?? '?';
+  const list = (ids: string[]) => ids.map((id) => `«${nameOf(id)}»`).join(' и ');
+
+  return (
+    <div className="space-y-2 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900 sm:px-6">
+      {groups.map((ids) => {
+        const mine = !!me && ids.includes(me.id);
+        return (
+          <p key={ids.join()}>
+            ⚠️{' '}
+            {mine ? (
+              <>
+                Похоже, вы участвуете в этой коробке дважды: {list(ids)} подключены к вашему Telegram (вторая карточка — с
+                другого вашего аккаунта). Так вам достанутся два подопечных.{' '}
+                {isAdmin ? 'Удалите лишнюю карточку на вкладке «Управление».' : 'Попросите организатора удалить лишнюю карточку.'}
+              </>
+            ) : (
+              <>
+                Похоже, {list(ids)} — один и тот же человек: эти карточки подключены к одному Telegram. Если это так, удалите
+                лишнюю на вкладке «Управление», иначе ему достанутся два подопечных.
+              </>
+            )}
+          </p>
+        );
+      })}
     </div>
   );
 }

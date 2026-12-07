@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { Link, Navigate } from 'react-router-dom';
 import { supabase } from '../../lib/supabase';
+import { duplicateNameText, friendlyError, isDuplicateName } from '../../lib/errors';
 import { useAuth } from '../../auth/AuthProvider';
 import Avatar from '../../components/Avatar';
 import Checkbox from '../../components/Checkbox';
@@ -25,7 +26,8 @@ const AUTO_PAGE_SIZE = 8;
 
 /** Вкладка «Управление» (только организатор): приглашение, добавление участников, таблица */
 export default function ManagePage() {
-  const { box, participants, isAdmin, seen, reload } = useBox();
+  const { box, participants, isAdmin, seen, reload, sharedTelegram } = useBox();
+  const sharedIds = new Set(sharedTelegram.flat());
   const { user } = useAuth();
   const [filled, setFilled] = useState<Set<string>>(new Set());
   const [giftees, setGiftees] = useState<Map<string, string>>(new Map());
@@ -89,13 +91,13 @@ export default function ManagePage() {
     e.preventDefault();
     const trimmed = name.trim();
     if (!trimmed) return;
-    if (participants.some((p) => p.name.toLowerCase() === trimmed.toLowerCase())) {
-      setError('Участник с таким именем уже есть');
+    if (isDuplicateName(trimmed, participants)) {
+      setError(duplicateNameText);
       return;
     }
     setError('');
     const { error } = await supabase.from('participants').insert({ box_id: box.id, name: trimmed });
-    if (error) setError(error.message);
+    if (error) setError(friendlyError(error));
     else {
       setName('');
       reload();
@@ -246,6 +248,9 @@ export default function ManagePage() {
                         <span className="font-medium text-slate-800">
                           {p.name}
                           {p.user_id === user?.id && <span className="ml-1 text-xs font-normal text-slate-400">это вы</span>}
+                          {sharedIds.has(p.id) && (
+                            <span className="ml-1 cursor-help" title="Подключена к тому же Telegram, что и другая карточка — возможно, это один человек">⚠️</span>
+                          )}
                         </span>
                       </div>
                     </td>

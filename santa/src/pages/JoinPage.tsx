@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
+import { friendlyError } from '../lib/errors';
 import { displayName, useAuth } from '../auth/AuthProvider';
 import type { InviteInfo } from '../lib/types';
 import { card, inputCls, primaryBtn } from '../components/ui';
@@ -48,7 +49,7 @@ export default function JoinPage() {
       choice === NEW ? { p_code: code, p_name: name } : { p_code: code, p_participant_id: choice },
     );
     setBusy(false);
-    if (error) setError(error.message);
+    if (error) setError(friendlyError(error));
     // Первый вход в коробку — сразу на свою карточку, чтобы заполнить пожелания
     else navigate(`/boxes/${info.id}/me`, { replace: true });
   }
