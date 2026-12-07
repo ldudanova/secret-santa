@@ -146,7 +146,9 @@ export async function notifyDraw(boxId: string): Promise<NotifyResult> {
         } catch {
             /* не JSON */
         }
-        if (/session/i.test(msg)) {
+        if (/Failed to send a request/i.test(msg)) {
+            msg = 'функция notify-draw не отвечает. В Supabase откройте Edge Functions → notify-draw → Settings и выключите «Verify JWT»';
+        } else if (/session/i.test(msg)) {
             msg = 'вход на сайт устарел. Нажмите «Выйти», войдите снова и повторите отправку';
         }
         throw new Error(msg);
