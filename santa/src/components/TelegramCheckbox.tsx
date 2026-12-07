@@ -4,7 +4,7 @@ import { createConnectUrl, errorText, getMyTelegramLink, unlinkTelegram, type Te
 import Checkbox from './Checkbox';
 
 /**
- * Чекбокс «Получать уведомления в Telegram» в моей карточке.
+ * Чекбокс «Получить уведомление в Telegram, когда будет проведена жеребьёвка» в моей карточке.
  * Включение: открываем бота по одноразовой ссылке, человек жмёт Start — бот записывает привязку.
  * Галочка встаёт, когда привязка появилась (проверяем при возвращении на вкладку).
  * Выключение: удаляем привязку сразу.
@@ -78,8 +78,8 @@ export default function TelegramCheckbox() {
 
   if (link === undefined && !error) return null;
 
-  let hint = 'Бот напишет вам, когда пройдёт жеребьёвка.';
-  if (link) hint = `Включено${link.username ? ` (@${link.username})` : ''}. Бот напишет вам, когда пройдёт жеребьёвка.`;
+  let hint = '';
+  if (link) hint = `Включено${link.username ? ` (@${link.username})` : ''}`;
   else if (waiting) hint = 'В Telegram нажмите «Start» (или «Запустить») и вернитесь сюда — галочка встанет сама.';
 
   return (
@@ -87,7 +87,7 @@ export default function TelegramCheckbox() {
       <Checkbox checked={!!link} onChange={onChange} className={`text-sm font-medium text-slate-700 ${!link && !url ? 'pointer-events-none opacity-50' : ''}`}>
         Получить уведомление в Telegram, когда будет проведена жеребьёвка
       </Checkbox>
-      <p className="mt-1 pl-9 text-xs text-slate-500">{hint}</p>
+      {hint && <p className="mt-1 pl-9 text-xs text-slate-500">{hint}</p>}
       {error && <p className="mt-1 pl-9 text-xs text-red-600">{error}</p>}
     </div>
   );

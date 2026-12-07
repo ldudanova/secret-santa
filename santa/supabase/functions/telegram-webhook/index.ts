@@ -87,7 +87,7 @@ Deno.serve(async (req) => {
       await reply(
         chatId,
         '👋 Я бот Тайного Санты. Чтобы получать уведомления о жеребьёвке, откройте сайт, ' +
-          'зайдите в свою карточку и нажмите «Получать уведомления в Telegram».',
+          'зайдите в свою карточку и отметьте галочку «Получить уведомление в Telegram, когда будет проведена жеребьёвка».',
       );
       return json({ ok: true });
     }
@@ -99,7 +99,7 @@ Deno.serve(async (req) => {
       .maybeSingle();
     const fresh = code && Date.now() - new Date(code.created_at).getTime() < 60 * 60 * 1000;
     if (!fresh) {
-      await reply(chatId, '⏰ Ссылка устарела. Нажмите кнопку «Получать уведомления в Telegram» на сайте ещё раз.');
+      await reply(chatId, '⏰ Ссылка устарела. Снимите и снова отметьте галочку уведомлений в своей карточке на сайте.');
       return json({ ok: true });
     }
 
