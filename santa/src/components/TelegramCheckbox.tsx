@@ -85,7 +85,7 @@ export default function TelegramCheckbox() {
   return (
     <div>
       <Checkbox checked={!!link} onChange={onChange} className={`text-sm font-medium text-slate-700 ${!link && !url ? 'pointer-events-none opacity-50' : ''}`}>
-        Получать уведомления в Telegram
+        Получить уведомление в Telegram, когда будет проведена жеребьёвка
       </Checkbox>
       <p className="mt-1 pl-9 text-xs text-slate-500">{hint}</p>
       {error && <p className="mt-1 pl-9 text-xs text-red-600">{error}</p>}
