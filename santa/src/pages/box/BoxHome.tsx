@@ -58,7 +58,7 @@ export default function BoxHome() {
                   <span className="min-w-0">
                     <span className="block truncate font-semibold text-indigo-950">
                       {p.name}
-                      {p.user_id === user?.id && <span className="ml-1 font-normal text-slate-400">(ты)</span>}
+                      {p.user_id === user?.id && <span className="ml-1 font-normal text-slate-400">(Я)</span>}
                     </span>
                     <span className={`block text-sm ${p.user_id ? 'text-slate-500' : 'text-amber-700'}`}>{subtitle(p)}</span>
                   </span>

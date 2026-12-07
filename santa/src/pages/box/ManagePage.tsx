@@ -222,17 +222,17 @@ export default function ManagePage() {
           <Pagination page={current} pages={pages} onChange={setPage} />
         </div>
 
-        <div className="-mx-6 mt-3 overflow-x-auto">
+        <div className="-mx-4 mt-3 overflow-x-auto sm:-mx-6">
           <table className="w-full min-w-[720px] text-sm">
             <thead className="border-y border-slate-100 bg-slate-50">
               <tr>
-                <th className={`${th} pl-6`}>#</th>
+                <th className={`${th} pl-4 sm:pl-6`}>#</th>
                 <th className={th}>Участник</th>
                 <th className={th}>Регистрация</th>
                 <th className={th}>Карточка</th>
                 <th className={th}>Подопечный</th>
                 <th className={th}>Просмотрен</th>
-                <th className={`${th} pr-6 text-right`}>Действия</th>
+                <th className={`${th} pr-4 text-right sm:pr-6`}>Действия</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
@@ -241,13 +241,13 @@ export default function ManagePage() {
                 const giftee = gifteeId ? byId.get(gifteeId) : undefined;
                 return (
                   <tr key={p.id}>
-                    <td className={`${td} pl-6 text-slate-400`}>{numberOf.get(p.id)}</td>
+                    <td className={`${td} pl-4 text-slate-400 sm:pl-6`}>{numberOf.get(p.id)}</td>
                     <td className={td}>
                       <div className="flex items-center gap-3">
                         {!compact && <Avatar id={p.id} size="sm" />}
                         <span className="font-medium text-slate-800">
                           {p.name}
-                          {p.user_id === user?.id && <span className="ml-1 text-xs font-normal text-slate-400">это ты</span>}
+                          {p.user_id === user?.id && <span className="ml-1 text-xs font-normal text-slate-400">(Я)</span>}
                           {sharedIds.has(p.id) && (
                             <span className="ml-1 cursor-help" title="Подключена к тому же Telegram, что и другая карточка — возможно, это один человек">⚠️</span>
                           )}
@@ -270,7 +270,7 @@ export default function ManagePage() {
                       )}
                     </td>
                     <td className={td}>{!giftee ? <span className="text-slate-400">—</span> : seen.has(p.id) ? <Yes>да</Yes> : <span className="text-slate-400">нет</span>}</td>
-                    <td className={`${td} whitespace-nowrap pr-6 text-right`}>
+                    <td className={`${td} whitespace-nowrap pr-4 text-right sm:pr-6`}>
                       <Link to={`/boxes/${box.id}/p/${p.id}`} className="rounded px-2 py-1 text-sky-700 hover:bg-sky-50">Карточка</Link>
                       {editable && (
                         <button onClick={() => remove(p)} className="ml-1 rounded p-1.5 align-middle text-slate-400 hover:bg-red-50 hover:text-red-600" title="Удалить">
