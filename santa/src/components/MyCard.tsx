@@ -3,16 +3,19 @@ import { supabase } from '../lib/supabase';
 import type { Participant, ParticipantDetails } from '../lib/types';
 import { card, inputCls, primaryBtn } from './ui';
 import Avatar from './Avatar';
+import TelegramCheckbox from './TelegramCheckbox';
 
 interface Props {
   me: Participant;
   onNameChange: () => void;
   title?: string;
   note?: string;
+  /** Показать чекбокс уведомлений в Telegram (только в своей карточке) */
+  telegram?: boolean;
 }
 
 /** Карточка текущего участника: имя, пожелания, адрес, телефон */
-export default function MyCard({ me, onNameChange, title = 'Моя карточка', note }: Props) {
+export default function MyCard({ me, onNameChange, title = 'Моя карточка', note, telegram = false }: Props) {
   const [name, setName] = useState(me.name);
   const [wishes, setWishes] = useState('');
   const [address, setAddress] = useState('');
@@ -104,6 +107,8 @@ export default function MyCard({ me, onNameChange, title = 'Моя карточ�
           </span>
           <input type="tel" maxLength={40} className={inputCls} value={phone} onChange={(e) => setPhone(e.target.value)} />
         </label>
+        {/* Сохраняется сразу, без кнопки «Сохранить» */}
+        {telegram && <TelegramCheckbox />}
         <div className="flex items-center gap-3">
           <button disabled={busy} className={primaryBtn}>{busy ? 'Сохраняем…' : 'Сохранить'}</button>
           {status && (

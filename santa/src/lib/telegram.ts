@@ -5,6 +5,15 @@ export interface TelegramLink {
     username: string | null;
 }
 
+/** Текст ошибки: у Supabase ошибки бывают простыми объектами, а не Error */
+export function errorText(e: unknown): string {
+    const msg = (e as { message?: string } | null)?.message ?? String(e);
+    if (/not found|404|Failed to send a request/i.test(msg) || /create_telegram_link_code/.test(msg)) {
+        return 'Уведомления в Telegram пока не настроены (обратитесь к организатору).';
+    }
+    return msg;
+}
+
 let botUsername: Promise<string> | null = null;
 
 /** Имя бота (без @) — спрашиваем у функции telegram-webhook один раз */
@@ -12,7 +21,7 @@ export function getBotUsername(): Promise<string> {
     botUsername ??= supabase.functions
         .invoke('telegram-webhook', { method: 'GET' })
         .then(({ data, error }) => {
-            if (error || !data?.username) throw new Error(error?.message ?? data?.error ?? 'Бот не настроен');
+            if (error || !data?.username) throw new Error(error?.message ?? data?.error ?? 'not found');
             return data.username as string;
         })
         .catch((e) => {

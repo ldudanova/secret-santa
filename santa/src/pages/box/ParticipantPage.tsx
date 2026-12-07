@@ -2,7 +2,6 @@ import { Navigate, useParams } from 'react-router-dom';
 import BackLink from '../../components/BackLink';
 import { useAuth } from '../../auth/AuthProvider';
 import MyCard from '../../components/MyCard';
-import TelegramConnect from '../../components/TelegramConnect';
 import { card } from '../../components/ui';
 import { useBox } from './BoxLayout';
 
@@ -40,6 +39,7 @@ export default function ParticipantPage({ self = false }: { self?: boolean }) {
         key={participant.id}
         me={participant}
         onNameChange={reload}
+        telegram={isMe}
         title={isMe ? 'Моя карточка' : `Карточка: ${participant.name}`}
         note={
           isMe
@@ -49,7 +49,6 @@ export default function ParticipantPage({ self = false }: { self?: boolean }) {
               : 'Участник ещё не зарегистрировался. Можно заполнить карточку за него — она сохранится, когда он займёт своё имя.'
         }
       />
-      {isMe && <TelegramConnect />}
     </div>
   );
 }

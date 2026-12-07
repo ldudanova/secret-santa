@@ -3,7 +3,6 @@ import { Link } from 'react-router-dom';
 import { supabase } from '../../lib/supabase';
 import { displayName, useAuth } from '../../auth/AuthProvider';
 import Avatar from '../../components/Avatar';
-import TelegramConnect from '../../components/TelegramConnect';
 import { card, inputCls, primaryBtn } from '../../components/ui';
 import type { Participant } from '../../lib/types';
 import { useBox } from './BoxLayout';
@@ -37,8 +36,6 @@ export default function BoxHome() {
           <span className="text-2xl">→</span>
         </Link>
       )}
-
-      {me && <TelegramConnect compact />}
 
       {isAdmin && !me && box.status === 'draft' && (
         <AdminJoin inviteCode={box.invite_code} defaultName={displayName(user)} onJoined={reload} />
