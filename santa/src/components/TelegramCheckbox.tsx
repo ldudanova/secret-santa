@@ -63,7 +63,8 @@ export default function TelegramCheckbox() {
       if (!url) return;
       window.open(url, '_blank', 'noopener');
       setWaiting(true);
-      setTimeout(prepareUrl, 1000); // код одноразовый — готовим новый на случай повторного нажатия
+      // Новый код НЕ создаём: он стёр бы этот, пока человек ещё не нажал Start в боте.
+      // Код тратится только при успешной привязке, поэтому повторное нажатие откроет ту же ссылку.
       return;
     }
     try {
