@@ -99,7 +99,17 @@ Deno.serve(async (req) => {
       .maybeSingle();
     const fresh = code && Date.now() - new Date(code.created_at).getTime() < 60 * 60 * 1000;
     if (!fresh) {
-      await reply(chatId, '⏰ Ссылка устарела. Снимите и снова отметьте галочку уведомлений в своей карточке на сайте.');
+      // Повторное нажатие той же ссылки: код уже потрачен, но этот Telegram уже подключён — не пугаем «устарела»
+      const { count } = await admin
+        .from('telegram_links')
+        .select('user_id', { count: 'exact', head: true })
+        .eq('chat_id', chatId);
+      await reply(
+        chatId,
+        count
+          ? '✅ Уведомления уже подключены. Я напишу сюда, когда в ваших коробках пройдёт жеребьёвка.'
+          : '⏰ Ссылка устарела. Снимите и снова отметьте галочку уведомлений в своей карточке на сайте.',
+      );
       return json({ ok: true });
     }
 
