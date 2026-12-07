@@ -3,76 +3,9 @@
 
 import { supabase } from './supabase';
 
-export interface Exclusion {
-    giver_id: string;
-    receiver_id: string;
-    mutual: boolean;
-}
+import { buildForbidden, drawCycle, toPairs } from './drawCycle';
 
-const key = (from: string, to: string) => `${from}>${to}`;
-
-/** Набор запрещённых направлений "кто > кому" */
-export function buildForbidden(exclusions: Exclusion[]): Set<string> {
-    const forbidden = new Set<string>();
-    for (const e of exclusions) {
-        forbidden.add(key(e.giver_id, e.receiver_id));
-        if (e.mutual) forbidden.add(key(e.receiver_id, e.giver_id));
-    }
-    return forbidden;
-}
-
-function shuffle<T>(arr: T[]): T[] {
-    const a = [...arr];
-    for (let i = a.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [a[i], a[j]] = [a[j], a[i]];
-    }
-    return a;
-}
-
-/**
- * Случайный круг через всех участников с учётом запретов (поиск с возвратом).
- * Возвращает порядок участников или null, если круга нет
- * (или он не найден за maxSteps шагов, что для 30 человек почти всегда значит "исключения слишком жёсткие").
- */
-export function drawCycle(
-    ids: string[],
-    forbidden: Set<string>,
-    maxSteps = 200_000
-): string[] | null {
-    const n = ids.length;
-    if (n < 3) return null;
-
-    // Круг не зависит от того, с кого начинать, поэтому фиксируем первого
-    const path: string[] = [ids[0]];
-    const used = new Set<string>(path);
-    let steps = 0;
-
-    const dfs = (): boolean => {
-        if (++steps > maxSteps) return false;
-        const last = path[path.length - 1];
-
-        if (path.length === n) return !forbidden.has(key(last, path[0]));
-
-        for (const cand of shuffle(ids)) {
-            if (used.has(cand) || forbidden.has(key(last, cand))) continue;
-            path.push(cand);
-            used.add(cand);
-            if (dfs()) return true;
-            path.pop();
-            used.delete(cand);
-            if (steps > maxSteps) return false;
-        }
-        return false;
-    };
-
-    return dfs() ? path : null;
-}
-
-/** Превращает порядок в пары santa -> giftee */
-export function toPairs(path: string[]): { santa: string; giftee: string }[] {
-    return path.map((santa, i) => ({ santa, giftee: path[(i + 1) % path.length] }));
-}
+export { buildForbidden, drawCycle, toPairs, type Exclusion } from './drawCycle';
 
 export interface UnclaimedParticipant {
     id: string;
