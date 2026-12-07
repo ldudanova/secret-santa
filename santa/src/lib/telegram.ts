@@ -9,7 +9,7 @@ export interface TelegramLink {
 export function errorText(e: unknown): string {
     const msg = (e as { message?: string } | null)?.message ?? String(e);
     if (/not found|404|Failed to send a request/i.test(msg) || /create_telegram_link_code/.test(msg)) {
-        return 'Уведомления в Telegram пока не настроены (обратитесь к организатору).';
+        return 'Уведомления в Telegram пока не настроены (напиши организатору).';
     }
     return msg;
 }

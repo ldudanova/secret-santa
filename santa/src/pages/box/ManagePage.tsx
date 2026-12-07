@@ -106,7 +106,7 @@ export default function ManagePage() {
 
   async function remove(p: Participant) {
     const text = p.user_id === user?.id
-      ? 'Удалить вашу карточку? Вы перестанете участвовать в игре (но останетесь организатором).'
+      ? 'Удалить твою карточку? Ты перестанешь участвовать в игре (но останешься организатором).'
       : p.user_id
         ? `${p.name} уже зарегистрировался. Удалить его из коробки?`
         : `Удалить «${p.name}»?`;
@@ -247,7 +247,7 @@ export default function ManagePage() {
                         {!compact && <Avatar id={p.id} size="sm" />}
                         <span className="font-medium text-slate-800">
                           {p.name}
-                          {p.user_id === user?.id && <span className="ml-1 text-xs font-normal text-slate-400">это вы</span>}
+                          {p.user_id === user?.id && <span className="ml-1 text-xs font-normal text-slate-400">это ты</span>}
                           {sharedIds.has(p.id) && (
                             <span className="ml-1 cursor-help" title="Подключена к тому же Telegram, что и другая карточка — возможно, это один человек">⚠️</span>
                           )}
@@ -285,7 +285,7 @@ export default function ManagePage() {
           </table>
         </div>
         {box.status === 'drawn' && (
-          <p className="mt-3 text-xs text-slate-500">Подопечные скрыты, чтобы вы случайно не узнали своего Санту. Нажмите, чтобы показать.</p>
+          <p className="mt-3 text-xs text-slate-500">Подопечные скрыты, чтобы ты случайно не узнал(а) своего Санту. Нажми, чтобы показать.</p>
         )}
       </section>
     </div>

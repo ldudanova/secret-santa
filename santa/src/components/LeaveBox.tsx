@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
+import { friendlyError } from '../lib/errors';
 
 /** «Выйти из коробки»: участник сам удаляет свою карточку (только до жеребьёвки) */
 export default function LeaveBox({
@@ -22,22 +23,22 @@ export default function LeaveBox({
   if (drawn) {
     return (
       <p className="px-1 text-sm text-slate-400">
-        Жеребьёвка уже проведена, поэтому выйти из коробки самостоятельно нельзя. Попросите организатора отменить жеребьёвку.
+        Жеребьёвка уже проведена, поэтому выйти из коробки самостоятельно нельзя. Попроси организатора отменить жеребьёвку.
       </p>
     );
   }
 
   async function leave() {
     const text = isAdmin
-      ? 'Выйти из игры? Ваша карточка с пожеланиями удалится, но вы останетесь организатором коробки.'
-      : 'Выйти из коробки? Ваша карточка с пожеланиями удалится, а коробка пропадёт из вашего списка. Вернуться можно по ссылке-приглашению, пока не прошла жеребьёвка.';
+      ? 'Выйти из игры? Твоя карточка с пожеланиями удалится, но ты останешься организатором коробки.'
+      : 'Выйти из коробки? Твоя карточка с пожеланиями удалится, а коробка пропадёт из твоего списка. Вернуться можно по ссылке-приглашению, пока не прошла жеребьёвка.';
     if (!window.confirm(text)) return;
     setBusy(true);
     setError('');
     const { error } = await supabase.rpc('leave_box', { p_box: boxId });
     setBusy(false);
     if (error) {
-      setError(error.message);
+      setError(friendlyError(error));
       return;
     }
     if (isAdmin) {

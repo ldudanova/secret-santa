@@ -60,9 +60,9 @@ export default function MyExchangePage() {
     return (
       <section className={panel}>
         <h2 className="text-2xl font-bold text-indigo-950">???</h2>
-        <p className="mb-4 text-sm text-slate-500">Тот, кому вы дарите подарок</p>
+        <p className="mb-4 text-sm text-slate-500">Тот, кому ты даришь подарок</p>
         <span className="inline-flex h-24 w-24 items-center justify-center rounded-full bg-slate-200 text-5xl">🎁</span>
-        <p className="mt-6 text-slate-500">Жеребьёвка ещё не проведена. Загляните сюда позже!</p>
+        <p className="mt-6 text-slate-500">Жеребьёвка ещё не проведена. Загляни сюда позже!</p>
       </section>
     );
   }
@@ -70,13 +70,13 @@ export default function MyExchangePage() {
   if (assignment === undefined) return <p className="text-slate-500">Загрузка…</p>;
 
   const giftee = assignment ? participants.find((p) => p.id === assignment.giftee_id) : undefined;
-  if (!giftee) return <p className={`${card} text-slate-500`}>Вы не попали в жеребьёвку. Спросите организатора.</p>;
+  if (!giftee) return <p className={`${card} text-slate-500`}>Ты не попал(а) в жеребьёвку. Спроси организатора.</p>;
 
   if (!assignment!.seen_at) {
     return (
       <section className={panel}>
         <h2 className="text-2xl font-bold text-indigo-950">???</h2>
-        <p className="mb-4 text-sm text-slate-500">Тот, кому вы дарите подарок</p>
+        <p className="mb-4 text-sm text-slate-500">Тот, кому ты даришь подарок</p>
         <span className="inline-flex h-24 w-24 items-center justify-center rounded-full bg-indigo-900 text-5xl">🎁</span>
         <button
           onClick={reveal}
@@ -98,7 +98,7 @@ export default function MyExchangePage() {
       <div className="flex items-start gap-5">
         <div className="min-w-0 flex-1">
           <h2 className="text-3xl font-bold text-indigo-950">{giftee.name}</h2>
-          <p className="mt-1 text-slate-500">Тот, кому вы дарите подарок</p>
+          <p className="mt-1 text-slate-500">Тот, кому ты даришь подарок</p>
 
           <div className="mt-4 space-y-1.5 text-sm text-slate-600">
             {budget && <Contact icon="💶" label="Бюджет" value={budget} />}

@@ -80,7 +80,7 @@ export default function TelegramCheckbox() {
 
   let hint = '';
   if (link) hint = `Включено${link.username ? ` (@${link.username})` : ''}`;
-  else if (waiting) hint = 'В Telegram нажмите «Start» (или «Запустить») и вернитесь сюда — галочка встанет сама.';
+  else if (waiting) hint = 'В Telegram нажми «Start» (или «Запустить») и вернись сюда — галочка встанет сама.';
 
   return (
     <div>

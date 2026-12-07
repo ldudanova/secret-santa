@@ -108,7 +108,7 @@ Deno.serve(async (req) => {
 
     const text =
       `🎅 <b>Жеребьёвка проведена!</b>\n\n` +
-      `${escapeHtml(santa.name)}, в коробке «${escapeHtml(box.name)}» уже известно, кому вы дарите подарок.`;
+      `${escapeHtml(santa.name)}, в коробке «${escapeHtml(box.name)}» уже известно, кому ты даришь подарок.`;
     const res = await fetch(`https://api.telegram.org/bot${botToken}/sendMessage`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },

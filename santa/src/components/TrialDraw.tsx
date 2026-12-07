@@ -78,7 +78,7 @@ export default function TrialDraw({ participants, exclusions }: { participants: 
     <section className={card}>
       <h2 className="mb-1 text-lg font-semibold text-slate-800">Пробная жеребьёвка</h2>
       <p className="mb-4 text-sm text-slate-500">
-        Проверьте исключения до настоящей жеребьёвки: сайт проведёт её {RUNS} раз и ничего не сохранит. Пары не показываются.
+        Проверь исключения до настоящей жеребьёвки: сайт проведёт её {RUNS} раз и ничего не сохранит. Пары не показываются.
         {unclaimed > 0 && ' Учитываются все карточки, в том числе ещё не зарегистрированные.'}
       </p>
       <button onClick={run} disabled={busy || participants.length < 3} className={secondaryBtn}>
@@ -96,7 +96,7 @@ export default function TrialDraw({ participants, exclusions }: { participants: 
                   Слишком много исключений у: <b>{result.stuck.map(nameOf).join(', ')}</b> — им некому дарить или некому дарить им.
                 </p>
               ) : (
-                <p className="mt-1">Нельзя выстроить всех в один круг. Уберите часть исключений.</p>
+                <p className="mt-1">Нельзя выстроить всех в один круг. Убери часть исключений.</p>
               )}
             </div>
           ) : (
@@ -109,12 +109,12 @@ export default function TrialDraw({ participants, exclusions }: { participants: 
               </p>
               {result.variants <= 5 && (
                 <p className="rounded-lg bg-amber-50 p-3 text-amber-800">
-                  ⚠️ Вариантов мало: участники могут догадаться, кто кому дарит. Если это важно, уберите часть исключений.
+                  ⚠️ Вариантов мало: участники могут догадаться, кто кому дарит. Если это важно, убери часть исключений.
                 </p>
               )}
               {result.fixed.length > 0 && (
                 <div className="rounded-lg bg-amber-50 p-3 text-amber-800">
-                  <p>⚠️ Исключения не оставили выбора — эти пары будут в любом случае (и вы их уже знаете):</p>
+                  <p>⚠️ Исключения не оставили выбора — эти пары будут в любом случае (и ты их уже знаешь):</p>
                   <ul className="mt-1 list-disc pl-5">
                     {result.fixed.map((f) => (
                       <li key={`${f.santa}>${f.giftee}`}>

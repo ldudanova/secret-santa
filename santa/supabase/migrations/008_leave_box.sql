@@ -13,10 +13,10 @@ begin
   if auth.uid() is null then raise exception 'Нужно войти'; end if;
 
   select id into v_id from participants where box_id = p_box and user_id = auth.uid();
-  if v_id is null then raise exception 'Вы не участвуете в этой коробке'; end if;
+  if v_id is null then raise exception 'Ты не участвуешь в этой коробке'; end if;
 
   if not public.box_is_draft(p_box) then
-    raise exception 'Жеребьёвка уже проведена. Чтобы выйти, попросите организатора отменить её';
+    raise exception 'Жеребьёвка уже проведена. Чтобы выйти, попроси организатора отменить её';
   end if;
 
   delete from participants where id = v_id;

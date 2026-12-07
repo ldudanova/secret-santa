@@ -31,7 +31,7 @@ export default function BoxHome() {
               {box.status === 'drawn' ? 'Узнать, кому я дарю' : 'Заполнить мою карточку'}
             </span>
             <span className="text-sm text-sky-100">
-              {box.status === 'drawn' ? 'Жеребьёвка проведена — ваш подопечный ждёт' : 'Пожелания, адрес и телефон для вашего Санты'}
+              {box.status === 'drawn' ? 'Жеребьёвка проведена — твой подопечный ждёт' : 'Пожелания, адрес и телефон для твоего Санты'}
             </span>
           </span>
           <span className="text-2xl">→</span>
@@ -46,7 +46,7 @@ export default function BoxHome() {
         <h2 className="mb-3 text-lg font-semibold text-slate-800">Участники ({participants.length})</h2>
         {participants.length === 0 ? (
           <p className={`${card} text-slate-500`}>
-            Пока никого нет.{isAdmin && ' Добавьте участников или отправьте ссылку-приглашение на вкладке «Управление».'}
+            Пока никого нет.{isAdmin && ' Добавь участников или отправь ссылку-приглашение на вкладке «Управление».'}
           </p>
         ) : (
           <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -58,7 +58,7 @@ export default function BoxHome() {
                   <span className="min-w-0">
                     <span className="block truncate font-semibold text-indigo-950">
                       {p.name}
-                      {p.user_id === user?.id && <span className="ml-1 font-normal text-slate-400">(вы)</span>}
+                      {p.user_id === user?.id && <span className="ml-1 font-normal text-slate-400">(ты)</span>}
                     </span>
                     <span className={`block text-sm ${p.user_id ? 'text-slate-500' : 'text-amber-700'}`}>{subtitle(p)}</span>
                   </span>
@@ -99,10 +99,10 @@ function AdminJoin({ inviteCode, defaultName, onJoined }: { inviteCode: string; 
 
   return (
     <section className={card}>
-      <h2 className="mb-1 text-lg font-semibold text-slate-800">Вы не участвуете в игре</h2>
-      <p className="mb-3 text-sm text-slate-500">Передумали? Можно присоединиться до жеребьёвки.</p>
+      <h2 className="mb-1 text-lg font-semibold text-slate-800">Ты не участвуешь в игре</h2>
+      <p className="mb-3 text-sm text-slate-500">Передумал(а)? Можно присоединиться до жеребьёвки.</p>
       <div className="flex gap-2">
-        <input className={inputCls} value={name} onChange={(e) => setName(e.target.value)} placeholder="Ваше имя" />
+        <input className={inputCls} value={name} onChange={(e) => setName(e.target.value)} placeholder="Твоё имя" />
         <button onClick={join} disabled={!name.trim()} className={`${primaryBtn} shrink-0`}>Участвовать</button>
       </div>
       {error && <p className="mt-2 text-sm text-red-600">{error}</p>}

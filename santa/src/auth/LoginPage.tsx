@@ -36,13 +36,13 @@ export default function LoginPage() {
     });
     setBusy(false);
     if (error) setError(error.message);
-    else setMsg('Ссылка отправлена. Откройте письмо в этом же браузере (проверьте папку «Спам»).');
+    else setMsg('Ссылка отправлена. Открой письмо в этом же браузере (проверь папку «Спам»).');
   }
 
   return (
     <div className="mx-auto mt-16 max-w-sm rounded-2xl bg-white p-8 shadow-sm">
       <h1 className="mb-2 text-center text-2xl font-bold text-slate-800">🎅 Тайный Санта</h1>
-      <p className="mb-6 text-center text-sm text-slate-500">Войдите, чтобы создать коробку или присоединиться к игре</p>
+      <p className="mb-6 text-center text-sm text-slate-500">Войди, чтобы создать коробку или присоединиться к игре</p>
 
       <div className="space-y-3">
         <button

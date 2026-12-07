@@ -61,7 +61,7 @@ export default function JoinPage() {
     return (
       <div className={`${card} mx-auto max-w-lg text-center`}>
         <p className="mb-2 text-4xl">🤔</p>
-        <p className="text-slate-700">Приглашение не найдено. Проверьте ссылку или попросите организатора прислать её ещё раз.</p>
+        <p className="text-slate-700">Приглашение не найдено. Проверь ссылку или попроси организатора прислать её ещё раз.</p>
         {error && <p className="mt-2 text-sm text-red-600">{error}</p>}
         <Link to="/" className="mt-4 inline-block text-sky-700 hover:underline">На главную</Link>
       </div>
@@ -82,13 +82,13 @@ export default function JoinPage() {
 
   return (
     <div className={`${card} mx-auto max-w-lg`}>
-      <p className="mb-1 text-sm text-slate-500">Вас пригласили в коробку</p>
+      <p className="mb-1 text-sm text-slate-500">Тебя пригласили в коробку</p>
       <h1 className="mb-6 text-2xl font-bold text-slate-800">🎁 {info.name}</h1>
 
       <form onSubmit={join} className="space-y-4">
         {free.length > 0 && (
           <fieldset className="space-y-2">
-            <legend className="mb-2 text-sm font-medium text-slate-700">Найдите себя в списке</legend>
+            <legend className="mb-2 text-sm font-medium text-slate-700">Найди себя в списке</legend>
             {free.map((p) => (
               <label
                 key={p.id}
@@ -109,7 +109,7 @@ export default function JoinPage() {
 
         {choice === NEW && (
           <label className="block">
-            <span className="mb-1 block text-sm font-medium text-slate-700">Ваше имя</span>
+            <span className="mb-1 block text-sm font-medium text-slate-700">Твоё имя</span>
             <input required maxLength={60} className={inputCls} value={name} onChange={(e) => setName(e.target.value)} />
           </label>
         )}

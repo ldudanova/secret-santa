@@ -43,8 +43,8 @@ export default function BoxesPage() {
       {boxes.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center text-slate-500">
           <p className="mb-1 text-4xl">🎁</p>
-          <p>У вас пока нет коробок.</p>
-          <p className="text-sm">Создайте свою или попросите у организатора ссылку-приглашение.</p>
+          <p>У тебя пока нет коробок.</p>
+          <p className="text-sm">Создай свою или попроси у организатора ссылку-приглашение.</p>
         </div>
       ) : (
         <ul className="grid gap-4 sm:grid-cols-2">

@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
+import { friendlyError } from '../lib/errors';
 import { displayName, useAuth } from '../auth/AuthProvider';
 import { CURRENCIES } from '../lib/types';
 
@@ -43,7 +44,7 @@ export default function CreateBoxPage() {
     });
     setBusy(false);
 
-    if (error) setError(error.message);
+    if (error) setError(friendlyError(error));
     else navigate(`/boxes/${data}`);
   }
 
@@ -99,12 +100,12 @@ export default function CreateBoxPage() {
           </label>
           {takesPart ? (
             <label className="block">
-              <span className="mb-1 block text-xs text-slate-500">Как вас будут видеть участники</span>
+              <span className="mb-1 block text-xs text-slate-500">Как тебя будут видеть участники</span>
               <input required className={input} value={adminName} onChange={(e) => setAdminName(e.target.value)} />
             </label>
           ) : (
             <p className="text-xs text-slate-500">
-              Вы будете только организатором: добавите участников и проведёте жеребьёвку, но подарок не получите.
+              Ты будешь только организатором: добавишь участников и проведёшь жеребьёвку, но подарок не получишь.
             </p>
           )}
         </fieldset>

@@ -97,7 +97,7 @@ function DrawPanel({
         setUnclaimed(list); // покажем предупреждение и дождёмся решения
         return;
       }
-      if (!window.confirm('Провести жеребьёвку? После неё нельзя будет добавлять участников и менять исключения (пока не отмените жеребьёвку).')) return;
+      if (!window.confirm('Провести жеребьёвку? После неё нельзя будет добавлять участников и менять исключения (пока не отменишь жеребьёвку).')) return;
       await runDraw(boxId);
       onDone();
       void sendNotifications();
@@ -188,7 +188,7 @@ function NotifyStatus({ state }: { state: { busy: boolean; result?: NotifyResult
       {r.no_telegram > 0 && <p className="text-slate-500">Не подключили уведомления в Telegram: {r.no_telegram}.</p>}
       {r.failed.length > 0 && (
         <p className="text-amber-700">
-          Не доставлено: {r.failed.map((f) => `${f.name} (${f.reason})`).join(', ')}. Возможно, они остановили бота — попросите подключить уведомления заново.
+          Не доставлено: {r.failed.map((f) => `${f.name} (${f.reason})`).join(', ')}. Возможно, они остановили бота — попроси их подключить уведомления заново.
         </p>
       )}
     </div>

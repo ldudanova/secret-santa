@@ -48,7 +48,7 @@ export async function runDraw(boxId: string, { dropUnclaimed = false } = {}): Pr
     }
     const path = drawCycle(ids, buildForbidden(exclusionsRes.data ?? []));
     if (!path) {
-        throw new Error('Не удалось провести жеребьёвку: уберите часть исключений или добавьте участников');
+        throw new Error('Не удалось провести жеребьёвку: убери часть исключений или добавь участников');
     }
 
     const { error } = await supabase.rpc('save_draw', {
@@ -80,9 +80,9 @@ export async function notifyDraw(boxId: string): Promise<NotifyResult> {
             /* не JSON */
         }
         if (/Failed to send a request/i.test(msg)) {
-            msg = 'функция notify-draw не отвечает. В Supabase откройте Edge Functions → notify-draw → Settings и выключите «Verify JWT»';
+            msg = 'функция notify-draw не отвечает. В Supabase открой Edge Functions → notify-draw → Settings и выключи «Verify JWT»';
         } else if (/session/i.test(msg)) {
-            msg = 'вход на сайт устарел. Нажмите «Выйти», войдите снова и повторите отправку';
+            msg = 'вход на сайт устарел. Нажми «Выйти», войди снова и повтори отправку';
         }
         throw new Error(msg);
     }

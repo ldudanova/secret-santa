@@ -118,7 +118,7 @@ export default function ExclusionsEditor({ boxId, participants, exclusions, edit
         <span className="text-xs text-slate-500">Заданы для {withCount} из {participants.length}</span>
       </div>
       <p className="mb-4 rounded-lg bg-sky-50 p-3 text-sm text-slate-600">
-        ℹ️ Укажите, кто кому не должен дарить подарок, например пары или соседи. «Взаимно» значит, что и второй не дарит первому.
+        ℹ️ Укажи, кто кому не должен дарить подарок, например пары или соседи. «Взаимно» значит, что и второй не дарит первому.
         {!editable && ' После жеребьёвки исключения менять нельзя.'}
       </p>
       <Checkbox checked={onlyWith} onChange={setOnlyWith} className="mb-2 text-sm text-slate-600">

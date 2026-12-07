@@ -186,7 +186,7 @@ begin
   returning id into v_id;
 
   if p_admin_takes_part then
-    if coalesce(trim(p_admin_name), '') = '' then raise exception 'Укажите своё имя'; end if;
+    if coalesce(trim(p_admin_name), '') = '' then raise exception 'Укажи своё имя'; end if;
     insert into participants (box_id, user_id, name) values (v_id, auth.uid(), trim(p_admin_name));
   end if;
 
@@ -238,7 +238,7 @@ begin
     returning id into v_id;
     if v_id is null then raise exception 'Это имя уже занято'; end if;
   else
-    if coalesce(trim(p_name), '') = '' then raise exception 'Укажите имя'; end if;
+    if coalesce(trim(p_name), '') = '' then raise exception 'Укажи имя'; end if;
     insert into participants (box_id, user_id, name)
     values (v_box.id, auth.uid(), trim(p_name))
     returning id into v_id;
@@ -458,10 +458,10 @@ begin
   if auth.uid() is null then raise exception 'Нужно войти'; end if;
 
   select id into v_id from participants where box_id = p_box and user_id = auth.uid();
-  if v_id is null then raise exception 'Вы не участвуете в этой коробке'; end if;
+  if v_id is null then raise exception 'Ты не участвуешь в этой коробке'; end if;
 
   if not public.box_is_draft(p_box) then
-    raise exception 'Жеребьёвка уже проведена. Чтобы выйти, попросите организатора отменить её';
+    raise exception 'Жеребьёвка уже проведена. Чтобы выйти, попроси организатора отменить её';
   end if;
 
   delete from participants where id = v_id;

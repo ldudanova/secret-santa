@@ -76,7 +76,7 @@ export default function MyCard({ me, onNameChange, title = 'Моя карточ�
         <div>
           <h2 className="text-lg font-semibold text-slate-800">{title}</h2>
           <p className="text-sm text-slate-500">
-            {note ?? 'Пожелания, адрес и телефон увидит только ваш Тайный Санта после жеребьёвки.'}
+            {note ?? 'Пожелания, адрес и телефон увидит только твой Тайный Санта после жеребьёвки.'}
           </p>
         </div>
       </div>
@@ -91,7 +91,7 @@ export default function MyCard({ me, onNameChange, title = 'Моя карточ�
             rows={4}
             maxLength={2000}
             className={inputCls}
-            placeholder="Что вы хотели бы получить? Что точно не дарить?"
+            placeholder="Что ты хотел(а) бы получить? Что точно не дарить?"
             value={wishes}
             onChange={(e) => setWishes(e.target.value)}
           />
