@@ -2,6 +2,7 @@ import { Navigate, useParams } from 'react-router-dom';
 import BackLink from '../../components/BackLink';
 import { useAuth } from '../../auth/AuthProvider';
 import MyCard from '../../components/MyCard';
+import LeaveBox from '../../components/LeaveBox';
 import { card } from '../../components/ui';
 import { useBox } from './BoxLayout';
 
@@ -49,6 +50,7 @@ export default function ParticipantPage({ self = false }: { self?: boolean }) {
               : 'Участник ещё не зарегистрировался. Можно заполнить карточку за него — она сохранится, когда он займёт своё имя.'
         }
       />
+      {isMe && <LeaveBox boxId={box.id} drawn={box.status === 'drawn'} isAdmin={isAdmin} onLeft={reload} />}
     </div>
   );
 }
